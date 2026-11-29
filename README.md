@@ -1,36 +1,230 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img src="src/app/icon.svg" width="72" alt="HairTech" />
+</p>
 
-## Getting Started
+<h1 align="center">HairTech 1.0 · Front-end</h1>
 
-First, run the development server:
+<p align="center">
+  Agendamento e gestão de serviços para estabelecimentos do segmento de beleza.
+</p>
+
+---
+
+## Sobre o projeto
+
+O **HairTech** substitui o controle manual de agenda por um processo digital centralizado: clientes, catálogo de serviços, profissionais e atendimentos em um só lugar. Este repositório contém a interface web da versão **1.0**.
+
+O sistema é de uso **interno** do estabelecimento, com três perfis de acesso:
+
+| Perfil | Responsabilidades |
+| --- | --- |
+| **Administrador** | Cadastros estruturais, criação de usuários, dias de trabalho dos profissionais, faturamento e auditoria |
+| **Recepcionista** | Atendimento aos clientes, criação e confirmação de agendamentos, organização da agenda |
+| **Profissional** | Acompanha os próprios atendimentos (iniciar, concluir, registrar não comparecimento) e informa a jornada de trabalho |
+
+### Regras centrais
+
+- **Sem cadastro público.** Apenas o Administrador cria usuários; o novo usuário recebe por e-mail um link de uso único para definir a própria senha.
+- **Disponibilidade de horários** = dias autorizados pelo Administrador × faixas informadas pelo profissional (ou o turno padrão do estabelecimento) − agendamentos existentes. O serviço precisa caber inteiro em uma única faixa.
+- **Especialidades.** Cada serviço exige uma especialidade; só profissionais habilitados aparecem na seleção.
+- **Ciclo do agendamento:** `Agendado → Confirmado → Em andamento → Concluído`, além de `Cancelado` e `Não compareceu`. Confirmar é privativo de Administrador e Recepcionista; somente agendamentos confirmados podem ser iniciados; estados finais não admitem novas transições.
+- **Visões derivadas.** Histórico do cliente, agenda (diária/semanal), faturamento e perfil são consultas sobre os agendamentos já registrados.
+- **Auditoria imutável** de toda operação que altera dados (usuário, módulo, ação, descrição e data/hora), consultável apenas pelo Administrador.
+
+### Fora do escopo da v1
+
+Despesas, fluxo de caixa, contas a pagar/receber, lucro, pagamentos eletrônicos, comissões, descontos e multas · férias, folgas, ausências e feriados · indicadores de produtividade · notificações por SMS, WhatsApp ou push · operação multiestabelecimento.
+
+---
+
+## Stack
+
+| | |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) (App Router) + React 19 |
+| Linguagem | TypeScript (strict) |
+| Estilo | Tailwind CSS 4 + tokens do design system em CSS variables |
+| Componentes | [shadcn/ui](https://ui.shadcn.com) (estilo `base-nova`) sobre [Base UI](https://base-ui.com) |
+| Ícones | [Lucide](https://lucide.dev) |
+| Fontes | Schibsted Grotesk (títulos) e Hanken Grotesk (interface) via `next/font` |
+
+## Como rodar
+
+Pré-requisito: Node.js 20+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | Descrição |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção (inclui checagem de tipos) |
+| `npm run start` | Serve o build de produção |
+| `npm run lint` | ESLint |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+O style guide vivo fica em **[`/style-guide`](http://localhost:3000/style-guide)**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Estrutura de pastas
 
-To learn more about Next.js, take a look at the following resources:
+O projeto segue a organização **feature-based**: o código é agrupado por funcionalidade de negócio, não por tipo de arquivo.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+├── app/                    # Rotas, layouts, providers globais e globals.css
+│   ├── layout.tsx          # Fontes, metadata e <Toaster>
+│   ├── globals.css         # Design tokens (cores, raio, sombras, tipografia)
+│   ├── icon.svg            # Ícone do app (favicon)
+│   └── style-guide/        # Documentação viva do design system
+├── features/
+│   └── appointments/       # Agendamentos
+│       ├── components/
+│       ├── types/
+│       └── index.ts        # API pública da feature
+└── shared/
+    ├── components/
+    │   ├── brand/          # Logo, símbolo e app icon
+    │   ├── ui/             # Primitivos do design system (shadcn)
+    │   └── stat-card.tsx
+    └── utils/              # cn, getInitials…
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Regras práticas**
 
-## Deploy on Vercel
+1. Tudo que pertence a uma única funcionalidade fica dentro de `features/<nome>/`.
+2. Importe uma feature apenas pelo seu `index.ts` — nada de imports profundos.
+3. Só promova algo para `shared/` quando for usado por mais de uma feature e não carregar regra de negócio.
+4. Features não importam umas das outras; a composição acontece em `app/`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Novos componentes do shadcn já são gerados em `src/shared/components/ui` (veja `components.json`):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx shadcn@latest add dialog
+```
+
+---
+
+## Design system
+
+Fonte da verdade: *HairTech — Style Guide* e *HairTech — Sistema de Marca*. Todos os valores estão em [`src/app/globals.css`](src/app/globals.css) e documentados em `/style-guide`.
+
+### Cores
+
+Verde é a cor de marca e de ação; dourado é usado com parcimônia para destaque.
+
+| Token | Hex | Utilitário Tailwind |
+| --- | --- | --- |
+| `--ht-green-d` Verde profundo | `#1E3D32` | `bg-green-d` |
+| `--ht-green` Verde primário | `#2B5748` | `bg-green` · `bg-primary` |
+| `--ht-green-tint` Verde claro | `#E6EFEA` | `bg-green-tint` |
+| `--ht-gold` Dourado | `#C9A227` | `bg-gold` |
+| `--ht-gold-l` Dourado claro | `#F0E2B6` | `bg-gold-l` |
+| `--ht-bg` Canvas | `#F7F5F0` | `bg-canvas` · `bg-background` |
+| `--ht-surface` Superfície | `#FFFFFF` | `bg-surface` · `bg-card` |
+| `--ht-ink` Tinta | `#1A1A1A` | `text-ink` |
+| `--ht-muted` Texto secundário | `#6B7280` | `text-subtle` |
+| `--ht-muted-2` Texto terciário | `#9AA0AB` | `text-subtle-2` |
+| `--ht-border` Borda | `#E5E7EB` | `border-border` |
+
+**Status** (mesma saturação e luminosidade, só o matiz muda): `st-confirm` `#2B5748` · `st-done` `#8A6D12` · `st-cancel` `#B23A3A` · `st-progress` `#2563A8` · `st-pending` `#6B7280` · `st-no-show` `#A35418`.
+
+**Avatares:** paleta rotativa `a1`…`a6`, escolhida de forma determinística a partir do nome.
+
+> Os tokens de marca usam o prefixo `--ht-` para não colidir com as variáveis semânticas do shadcn (`--muted`, `--border`…), que apontam para eles.
+
+### Tipografia
+
+Utilitários com os mesmos nomes do style guide:
+
+| Classe | Especificação | Uso |
+| --- | --- | --- |
+| `ht-h1` | Schibsted 700 · 26px | Títulos de página |
+| `ht-h2` | Schibsted 600 · 18px | Títulos de card / modal |
+| `ht-h3` | Schibsted 600 · 15px | Subtítulos de seção |
+| `ht-body` | Hanken 400 · 14px | Texto padrão (aplicado no `body`) |
+| `ht-sub` | Hanken 400 · 13px | Texto secundário / descrições |
+| `ht-eyebrow` | Hanken 700 · 11px, caixa alta | Rótulos |
+| `ht-stat` | Schibsted 800 · 28px | Valores numéricos de destaque |
+
+### Espaçamento, raio e elevação
+
+- Grid base de **8px**, com passos de 4px para ajustes finos (escala padrão do Tailwind).
+- Raio: `rounded-sm` **7px** · `rounded-lg` **10px** (botões, inputs) · `rounded-xl` **14px** (cards).
+- Sombras: `shadow-sm` (cards, botões, inputs) · `shadow-md` (elementos elevados) · `shadow-lg` (modais, sheets, toasts).
+
+### Marca
+
+O símbolo é o glifo `scissors` da Lucide com traço **2.2** — o mesmo da interface. Não rotacionar, não trocar as cores, não distorcer, não afinar o traço. O dourado aparece apenas no suporte do app icon.
+
+```tsx
+import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
+
+<Logo />                                  // lockup horizontal (cabeçalho/sidebar)
+<Logo variant="stacked" />                // lockup primário
+<Logo tone="inverse" />                   // sobre o verde profundo
+<AppIcon size={48} />
+```
+
+---
+
+## Componentes
+
+| Componente | Caminho | Notas |
+| --- | --- | --- |
+| `Button` | `shared/components/ui/button` | Variantes `default` (primário), `gold`, `outline`, `ghost`, `destructive`, `link` · tamanhos `default` 40px, `sm` 34px, `icon`, `icon-sm` |
+| `Input` | `shared/components/ui/input` | 42px · props `icon` (esquerda) e `trailing` (direita) · `aria-invalid` para erro |
+| `Textarea` | `shared/components/ui/textarea` | Mesmo visual do input |
+| `Field`, `FieldLabel`, `FieldDescription`, `FieldError` | `shared/components/ui/field` | Composição de campo; `FieldLabel required` mostra `*` |
+| `Label` | `shared/components/ui/label` | |
+| `Card` + partes | `shared/components/ui/card` | `size="sm"` para cards compactos |
+| `Badge` | `shared/components/ui/badge` | Tons `success`, `done`, `info`, `danger`, `warning`, `neutral`, `gold` · prop `dot` |
+| `Avatar` | `shared/components/ui/avatar` | Iniciais + cor derivada do nome · tamanhos `sm`, `default`, `lg` |
+| `Table` + partes | `shared/components/ui/table` | Cabeçalho em `ht-eyebrow`, hover discreto |
+| `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
+| `StatCard` | `shared/components/stat-card` | Indicador com ícone e variação percentual |
+| `AppointmentStatusBadge` | `features/appointments` | Mapeia os 6 estados do agendamento para o badge correto |
+
+### Exemplos
+
+```tsx
+import { Mail } from "lucide-react"
+import { Button } from "@/shared/components/ui/button"
+import { Field, FieldLabel, FieldDescription } from "@/shared/components/ui/field"
+import { Input } from "@/shared/components/ui/input"
+
+<Field>
+  <FieldLabel htmlFor="email" required>E-mail</FieldLabel>
+  <Input id="email" type="email" icon={<Mail />} aria-describedby="email-help" />
+  <FieldDescription id="email-help">O link de acesso será enviado para este endereço.</FieldDescription>
+</Field>
+
+<Button>Salvar</Button>
+<Button variant="destructive">Cancelar agendamento</Button>
+```
+
+```tsx
+"use client"
+import { useToast } from "@/shared/components/ui/toast"
+
+const toast = useToast()
+toast.success({ title: "Agendamento confirmado", description: "Sex, 12 jun às 13:00." })
+```
+
+```tsx
+import { AppointmentStatusBadge } from "@/features/appointments"
+
+<AppointmentStatusBadge status="em_andamento" />
+```
+
+---
+
+## Convenções
+
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/) em português — ex.: `feat(agenda): exibir visão semanal`.
+- **Idioma:** código e identificadores em inglês; textos de interface em português (pt-BR).
+- **Estilo:** use os tokens e utilitários do design system (`bg-green`, `text-subtle`, `ht-h2`…) em vez de cores ou tamanhos arbitrários.
+- **Um botão primário por tela.** Ações secundárias usam `outline` ou `ghost`; `destructive` só para excluir/cancelar.
+- **Acessibilidade:** botões só com ícone precisam de `aria-label`; campos ligam ajuda/erro via `aria-describedby`.
