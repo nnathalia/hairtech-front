@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# instruções de agentes de IA
+/AGENTS.md
+/CLAUDE.md
