@@ -72,6 +72,7 @@ function ToastList() {
         <Toast.Content className="flex items-start gap-3 overflow-hidden p-4 transition-opacity duration-250 data-behind:opacity-0 data-expanded:opacity-100">
           <span
             aria-hidden
+            data-slot="toast-icon"
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
               tone
