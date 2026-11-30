@@ -63,6 +63,8 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Build de produção (inclui checagem de tipos) |
 | `npm run start` | Serve o build de produção |
 | `npm run lint` | ESLint |
+| `npm test` | Executa os testes uma vez (Vitest) |
+| `npm run test:watch` | Testes em modo observação |
 
 O style guide vivo fica em **[`/style-guide`](http://localhost:3000/style-guide)**.
 
@@ -231,6 +233,19 @@ import { AppointmentStatusBadge } from "@/features/appointments"
 
 <AppointmentStatusBadge status="em_andamento" />
 ```
+
+---
+
+## Testes
+
+Testes unitários com [Vitest](https://vitest.dev) e [Testing Library](https://testing-library.com), em ambiente `jsdom`.
+
+- Cada teste fica **ao lado do arquivo que testa**: `button.tsx` → `button.test.tsx`.
+- Prefira consultas por papel e rótulo acessível (`getByRole`, `getByLabelText`) a seletores de classe ou `data-testid`.
+- Verifique comportamento e contrato (texto, estado, acessibilidade, variante aplicada), não detalhes internos de implementação.
+- Configuração em [`vitest.config.mts`](vitest.config.mts) e [`vitest.setup.ts`](vitest.setup.ts) (matchers do `jest-dom` e limpeza entre testes).
+
+O workflow [`CI`](.github/workflows/ci.yml) roda lint, testes e build em todo pull request e em pushes na `main`.
 
 ---
 
