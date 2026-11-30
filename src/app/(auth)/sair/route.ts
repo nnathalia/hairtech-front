@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { HOME_PATH, LOGIN_PATH, SESSION_COOKIE } from "@/features/auth/constants"
 import { getMe } from "@/features/auth/services/auth-api"
-import { ApiError } from "@/features/auth/utils/api-error"
+import { ApiError, isInactiveAccountError } from "@/features/auth/utils/api-error"
 
 /**
  * Destino de `getCurrentUser()` quando a API recusa o token (expirado, logout
@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
     return redirectTo(HOME_PATH)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      const response = redirectTo(`${LOGIN_PATH}?status=sessao-expirada`)
+      const status = isInactiveAccountError(error) ? "conta-inativa" : "sessao-expirada"
+      const response = redirectTo(`${LOGIN_PATH}?status=${status}`)
       response.cookies.delete(SESSION_COOKIE)
       return response
     }
