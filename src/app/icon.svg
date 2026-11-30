@@ -1,0 +1,16 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" rx="30" fill="url(#ht-gold)"/>
+<g stroke="#1E3D32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-24 -14)">
+<circle cx="69" cy="59" r="7.5"/>
+<path d="M74.3 64.3L84 74"/>
+<path d="M104 54L74.3 83.7"/>
+<circle cx="69" cy="89" r="7.5"/>
+<path d="M91 81L104 94"/>
+</g>
+<defs>
+<linearGradient id="ht-gold" x1="20.38" y1="14.07" x2="99.73" y2="104.24" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C9A227"/>
+<stop offset="1" stop-color="#B68C1C"/>
+</linearGradient>
+</defs>
+</svg>

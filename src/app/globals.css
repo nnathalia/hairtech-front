@@ -2,129 +2,286 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * HairTech 1.0 — Design tokens
+ * Fonte da verdade: "HairTech — Style Guide" e "HairTech — Sistema de Marca".
+ *
+ * Camadas:
+ *   1. Tokens de marca (--ht-*): valores brutos do style guide.
+ *   2. Tokens semânticos (shadcn): --primary, --border, --ring… apontam para os de marca.
+ *   3. @theme inline: expõe tudo como utilitários do Tailwind (bg-green, text-st-cancel…).
+ *
+ * A v1 não possui modo escuro; o variant `dark:` fica declarado apenas para
+ * compatibilidade com os componentes gerados pelo shadcn.
+ */
+
 @custom-variant dark (&:is(.dark *));
 
+:root {
+  /* 01 · Cores — marca */
+  --ht-green-d: #1e3d32;
+  --ht-green: #2b5748;
+  --ht-green-tint: #e6efea;
+  --ht-gold: #c9a227;
+  --ht-gold-d: #b68c1c;
+  --ht-gold-l: #f0e2b6;
+
+  /* 01 · Cores — neutros */
+  --ht-bg: #f7f5f0;
+  --ht-surface: #ffffff;
+  --ht-ink: #1a1a1a;
+  --ht-muted: #6b7280;
+  --ht-muted-2: #9aa0ab;
+  --ht-border: #e5e7eb;
+
+  /* 01 · Cores — apoio (bordas e texto sobre dourado) */
+  --ht-green-border: #cfe2d7;
+  --ht-gold-ink: #3a2e06;
+
+  /* 01 · Cores — status (mesma saturação/luminosidade, só o matiz muda)
+     Cada status tem a cor do texto/ponto e o fundo da pastilha (-bg). */
+  --ht-st-confirm: #2b5748;
+  --ht-st-confirm-bg: #d6eee1;
+  --ht-st-done: #8a6d12;
+  --ht-st-done-bg: #f6ecc4;
+  --ht-st-cancel: #b23a3a;
+  --ht-st-cancel-bg: #f6e4e2;
+  --ht-st-cancel-border: #ebd3d1;
+  --ht-st-progress: #2563a8;
+  --ht-st-progress-bg: #e3ecf6;
+  --ht-st-pending: #b8860b;
+  --ht-st-pending-bg: #fbf3dd;
+  --ht-st-neutral: #6b7280;
+  --ht-st-neutral-bg: #f0f1f3;
+
+  /* Validação de campo / sucesso */
+  --ht-success: #1f8a5b;
+  --ht-success-bg: #ecf7f1;
+
+  /* Sidebar (texto sobre o verde profundo) */
+  --ht-sidebar-text: #b9ccc2;
+  --ht-sidebar-muted: #8fa89b;
+  --ht-sidebar-subtle: #6e8b7c;
+
+  /* 06 · Avatares — paleta rotativa de 6 tons */
+  --ht-a1: #2b5748;
+  --ht-a2: #b68c1c;
+  --ht-a3: #5e6b7a;
+  --ht-a4: #8a5a3e;
+  --ht-a5: #6a4e8a;
+  --ht-a6: #3e7a63;
+
+  /* 03 · Raio de borda */
+  --ht-r-sm: 7px;
+  --ht-r: 10px;
+  --ht-r-lg: 14px;
+
+  /* 03 · Elevação (sombras suaves, tingidas de verde) */
+  --ht-shadow-sm: 0 1px 2px rgb(26 40 32 / 0.06), 0 1px 3px rgb(26 40 32 / 0.04);
+  --ht-shadow: 0 1px 2px rgb(26 40 32 / 0.06), 0 6px 16px rgb(26 40 32 / 0.08);
+  --ht-shadow-lg: 0 1px 2px rgb(26 40 32 / 0.06), 0 10px 34px rgb(26 40 32 / 0.12);
+
+  /* Tokens semânticos consumidos pelos componentes shadcn */
+  --background: var(--ht-bg);
+  --foreground: var(--ht-ink);
+  --card: var(--ht-surface);
+  --card-foreground: var(--ht-ink);
+  --popover: var(--ht-surface);
+  --popover-foreground: var(--ht-ink);
+  --primary: var(--ht-green);
+  --primary-foreground: #ffffff;
+  --secondary: var(--ht-green-tint);
+  --secondary-foreground: var(--ht-green-d);
+  --muted: #f1efe9;
+  --muted-foreground: var(--ht-muted);
+  --accent: var(--ht-green-tint);
+  --accent-foreground: var(--ht-green-d);
+  --destructive: var(--ht-st-cancel);
+  --border: var(--ht-border);
+  --input: var(--ht-border);
+  --ring: var(--ht-green);
+  --radius: var(--ht-r);
+
+  --chart-1: var(--ht-green);
+  --chart-2: var(--ht-gold);
+  --chart-3: var(--ht-st-progress);
+  --chart-4: var(--ht-a4);
+  --chart-5: var(--ht-a5);
+
+  --sidebar: var(--ht-green-d);
+  --sidebar-foreground: var(--ht-sidebar-text);
+  --sidebar-primary: var(--ht-gold);
+  --sidebar-primary-foreground: var(--ht-ink);
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: var(--ht-gold);
+}
+
 @theme inline {
+  /* Tipografia — fontes carregadas via next/font em src/app/layout.tsx */
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-schibsted), var(--font-hanken), ui-sans-serif, sans-serif;
+
+  /* Marca */
+  --color-green-d: var(--ht-green-d);
+  --color-green: var(--ht-green);
+  --color-green-tint: var(--ht-green-tint);
+  --color-gold: var(--ht-gold);
+  --color-gold-d: var(--ht-gold-d);
+  --color-gold-l: var(--ht-gold-l);
+  --color-green-border: var(--ht-green-border);
+  --color-gold-ink: var(--ht-gold-ink);
+  --color-success: var(--ht-success);
+  --color-success-bg: var(--ht-success-bg);
+  --color-sidebar-text: var(--ht-sidebar-text);
+  --color-sidebar-muted: var(--ht-sidebar-muted);
+  --color-sidebar-subtle: var(--ht-sidebar-subtle);
+
+  /* Neutros */
+  --color-canvas: var(--ht-bg);
+  --color-surface: var(--ht-surface);
+  --color-ink: var(--ht-ink);
+  --color-subtle: var(--ht-muted);
+  --color-subtle-2: var(--ht-muted-2);
+
+  /* Status */
+  --color-st-confirm: var(--ht-st-confirm);
+  --color-st-confirm-bg: var(--ht-st-confirm-bg);
+  --color-st-done: var(--ht-st-done);
+  --color-st-done-bg: var(--ht-st-done-bg);
+  --color-st-cancel: var(--ht-st-cancel);
+  --color-st-cancel-bg: var(--ht-st-cancel-bg);
+  --color-st-cancel-border: var(--ht-st-cancel-border);
+  --color-st-progress: var(--ht-st-progress);
+  --color-st-progress-bg: var(--ht-st-progress-bg);
+  --color-st-pending: var(--ht-st-pending);
+  --color-st-pending-bg: var(--ht-st-pending-bg);
+  --color-st-neutral: var(--ht-st-neutral);
+  --color-st-neutral-bg: var(--ht-st-neutral-bg);
+
+  /* Avatares */
+  --color-a1: var(--ht-a1);
+  --color-a2: var(--ht-a2);
+  --color-a3: var(--ht-a3);
+  --color-a4: var(--ht-a4);
+  --color-a5: var(--ht-a5);
+  --color-a6: var(--ht-a6);
+
+  /* Semânticos (shadcn) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Raio: rounded-sm = 7px · rounded-md/lg = 10px · rounded-xl = 14px */
+  --radius-sm: var(--ht-r-sm);
+  --radius-md: var(--ht-r);
+  --radius-lg: var(--ht-r);
+  --radius-xl: var(--ht-r-lg);
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+
+  /* Elevação: shadow-sm · shadow-md · shadow-lg */
+  --shadow-sm: var(--ht-shadow-sm);
+  --shadow-md: var(--ht-shadow);
+  --shadow-lg: var(--ht-shadow-lg);
 }
 
-:root {
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+/* 02 · Escala tipográfica (mesmos nomes do style guide) */
+@utility ht-h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@utility ht-h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+@utility ht-h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+@utility ht-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@utility ht-sub {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ht-muted);
+}
+
+@utility ht-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Valores numéricos de destaque (stat cards) */
+@utility ht-stat {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground ht-body;
   }
 }
