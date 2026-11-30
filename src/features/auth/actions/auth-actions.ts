@@ -56,20 +56,24 @@ export async function loginAction(
 }
 
 /**
- * Logout: encerra a sessão deste token na API e apaga o cookie.
- * Mesmo se a API falhar (ex.: token já expirado), o cookie é removido.
+ * Encerra a sessão deste navegador: revoga o token na API (se houver) e apaga
+ * o cookie. Mesmo se a API falhar (ex.: token já expirado), o cookie é removido.
  */
-export async function logoutAction() {
+async function endCurrentSession() {
   const token = await getSessionToken()
-  if (token) {
-    try {
-      await authApi.logout(token)
-    } catch {
-      // A sessão local é encerrada de qualquer forma.
-    }
-  }
+  if (!token) return
 
+  try {
+    await authApi.logout(token)
+  } catch {
+    // A sessão local é encerrada de qualquer forma.
+  }
   await deleteSession()
+}
+
+/** Logout: encerra a sessão deste navegador e volta para o login com um aviso. */
+export async function logoutAction() {
+  await endCurrentSession()
   redirect(`${LOGIN_PATH}?status=saiu`)
 }
 
@@ -125,6 +129,8 @@ const INVALID_LINK_MESSAGE =
 /**
  * RF03 — Primeiro acesso: define a senha a partir do convite.
  * Se o e-mail veio no link, já entra no painel; senão, segue para o login.
+ * Uma sessão que já estivesse aberta neste navegador (de qualquer conta) é
+ * encerrada antes, para o navegador nunca ficar com a sessão de outra pessoa.
  */
 export async function firstAccessAction(
   _prev: AuthFormState,
@@ -142,6 +148,8 @@ export async function firstAccessAction(
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }
 
+  await endCurrentSession()
+
   if (email) {
     try {
       const { accessToken, expiresIn } = await authApi.login({ email, password: input.password })
@@ -155,7 +163,10 @@ export async function firstAccessAction(
   redirect("/login?status=senha-definida")
 }
 
-/** RF04 — Redefine a senha a partir do link de recuperação. */
+/**
+ * RF04 — Redefine a senha a partir do link de recuperação. Encerra a sessão
+ * aberta neste navegador, se houver, e volta para o login.
+ */
 export async function resetPasswordAction(
   _prev: AuthFormState,
   formData: FormData
@@ -171,5 +182,6 @@ export async function resetPasswordAction(
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }
 
+  await endCurrentSession()
   redirect("/login?status=senha-redefinida")
 }
