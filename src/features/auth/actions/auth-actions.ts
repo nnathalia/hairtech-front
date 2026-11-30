@@ -1,0 +1,156 @@
+"use server"
+
+import { redirect } from "next/navigation"
+
+import * as authApi from "../services/auth-api"
+import { createSession } from "../services/session"
+import type { AuthFormState } from "../types/auth"
+import { toUserMessage } from "../utils/api-error"
+import { validatePassword } from "../utils/password-rules"
+
+/** Para onde o usuário vai depois de entrar. Trocar pelo painel quando ele existir. */
+const HOME_PATH = "/"
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function readText(formData: FormData, name: string) {
+  const value = formData.get(name)
+  return typeof value === "string" ? value : ""
+}
+
+function validateEmail(email: string) {
+  if (!email) return "Informe o e-mail."
+  if (!EMAIL_PATTERN.test(email)) return "Informe um e-mail válido."
+  return undefined
+}
+
+/** RF01 — Login com e-mail e senha. */
+export async function loginAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const email = readText(formData, "email").trim().toLowerCase()
+  const password = readText(formData, "password")
+
+  const fieldErrors = {
+    email: validateEmail(email),
+    password: password ? undefined : "Informe a senha.",
+  }
+  if (fieldErrors.email || fieldErrors.password) {
+    return { status: "error", fieldErrors, fields: { email } }
+  }
+
+  try {
+    const { accessToken, expiresIn } = await authApi.login({ email, password })
+    await createSession(accessToken, expiresIn)
+  } catch (error) {
+    return {
+      status: "error",
+      message: toUserMessage(error, { 400: "E-mail ou senha inválidos." }),
+      fields: { email },
+    }
+  }
+
+  redirect(HOME_PATH)
+}
+
+/** RF04 — Solicita o link de recuperação de senha. */
+export async function forgotPasswordAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const email = readText(formData, "email").trim().toLowerCase()
+
+  const emailError = validateEmail(email)
+  if (emailError) {
+    return { status: "error", fieldErrors: { email: emailError }, fields: { email } }
+  }
+
+  try {
+    const { token } = await authApi.requestPasswordReset({ email })
+    // A API ainda não envia e-mails; em desenvolvimento ela devolve o token
+    // para que o fluxo possa ser testado de ponta a ponta.
+    const devLink =
+      process.env.NODE_ENV === "development" && token
+        ? `/redefinir-senha?${new URLSearchParams({ token, email })}`
+        : undefined
+    return { status: "success", fields: { email }, devLink }
+  } catch (error) {
+    return { status: "error", message: toUserMessage(error), fields: { email } }
+  }
+}
+
+type SetPasswordInput = { token: string; password: string; confirmPassword: string }
+
+function validateNewPassword({ token, password, confirmPassword }: SetPasswordInput) {
+  if (!token) return { message: "Link inválido ou expirado." }
+  const passwordError = validatePassword(password)
+  if (passwordError) return { fieldErrors: { password: passwordError } }
+  if (password !== confirmPassword) {
+    return { fieldErrors: { confirmPassword: "As senhas não coincidem." } }
+  }
+  return null
+}
+
+function readSetPasswordInput(formData: FormData): SetPasswordInput {
+  return {
+    token: readText(formData, "token"),
+    password: readText(formData, "password"),
+    confirmPassword: readText(formData, "confirmPassword"),
+  }
+}
+
+const INVALID_LINK_MESSAGE =
+  "Este link é inválido ou já expirou. Solicite um novo link para continuar."
+
+/**
+ * RF03 — Primeiro acesso: define a senha a partir do convite.
+ * Se o e-mail veio no link, já entra no painel; senão, segue para o login.
+ */
+export async function firstAccessAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const input = readSetPasswordInput(formData)
+  const email = readText(formData, "email").trim().toLowerCase()
+
+  const invalid = validateNewPassword(input)
+  if (invalid) return { status: "error", ...invalid }
+
+  try {
+    await authApi.completeFirstAccess({ token: input.token, password: input.password })
+  } catch (error) {
+    return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
+  }
+
+  if (email) {
+    try {
+      const { accessToken, expiresIn } = await authApi.login({ email, password: input.password })
+      await createSession(accessToken, expiresIn)
+    } catch {
+      redirect("/login?status=senha-definida")
+    }
+    redirect(HOME_PATH)
+  }
+
+  redirect("/login?status=senha-definida")
+}
+
+/** RF04 — Redefine a senha a partir do link de recuperação. */
+export async function resetPasswordAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const input = readSetPasswordInput(formData)
+
+  const invalid = validateNewPassword(input)
+  if (invalid) return { status: "error", ...invalid }
+
+  try {
+    await authApi.resetPassword({ token: input.token, password: input.password })
+  } catch (error) {
+    return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
+  }
+
+  redirect("/login?status=senha-redefinida")
+}
