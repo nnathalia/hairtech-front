@@ -27,7 +27,7 @@ const WORDMARK_TONE: Record<LogoTone, string> = {
 
 const VERSION_TONE: Record<LogoTone, string> = {
   default: "text-subtle",
-  inverse: "text-white/60",
+  inverse: "text-sidebar-muted",
   mono: "text-ink/70",
 }
 

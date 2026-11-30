@@ -111,8 +111,41 @@ const STATUS_COLORS = [
   { name: "Concluído", hex: "#8A6D12", token: "--ht-st-done", className: "bg-st-done", dark: true },
   { name: "Cancelado / Erro", hex: "#B23A3A", token: "--ht-st-cancel", className: "bg-st-cancel", dark: true },
   { name: "Em andamento / Info", hex: "#2563A8", token: "--ht-st-progress", className: "bg-st-progress", dark: true },
-  { name: "Agendado / Pendente", hex: "#6B7280", token: "--ht-st-pending", className: "bg-st-pending", dark: true },
-  { name: "Não compareceu", hex: "#A35418", token: "--ht-st-no-show", className: "bg-st-no-show", dark: true },
+  { name: "Agendado / Pendente", hex: "#B8860B", token: "--ht-st-pending", className: "bg-st-pending", dark: true },
+  { name: "Neutro / Não compareceu", hex: "#6B7280", token: "--ht-st-neutral", className: "bg-st-neutral", dark: true },
+]
+
+const STATUS_TINTS = [
+  { name: "Fundo confirmado", hex: "#D6EEE1", token: "--ht-st-confirm-bg", className: "bg-st-confirm-bg" },
+  { name: "Fundo concluído", hex: "#F6ECC4", token: "--ht-st-done-bg", className: "bg-st-done-bg" },
+  { name: "Fundo cancelado", hex: "#F6E4E2", token: "--ht-st-cancel-bg", className: "bg-st-cancel-bg" },
+  { name: "Fundo em andamento", hex: "#E3ECF6", token: "--ht-st-progress-bg", className: "bg-st-progress-bg" },
+  { name: "Fundo pendente", hex: "#FBF3DD", token: "--ht-st-pending-bg", className: "bg-st-pending-bg" },
+  { name: "Fundo neutro", hex: "#F0F1F3", token: "--ht-st-neutral-bg", className: "bg-st-neutral-bg" },
+]
+
+const SUPPORT_COLORS = [
+  { name: "Sucesso / validado", hex: "#1F8A5B", token: "--ht-success", className: "bg-success", dark: true },
+  { name: "Fundo sucesso", hex: "#ECF7F1", token: "--ht-success-bg", className: "bg-success-bg" },
+  { name: "Borda verde", hex: "#CFE2D7", token: "--ht-green-border", className: "bg-green-border" },
+  { name: "Borda cancelado", hex: "#EBD3D1", token: "--ht-st-cancel-border", className: "bg-st-cancel-border" },
+  { name: "Texto sobre dourado", hex: "#3A2E06", token: "--ht-gold-ink", className: "bg-gold-ink", dark: true },
+  { name: "Dourado escuro", hex: "#B68C1C", token: "--ht-gold-d", className: "bg-gold-d", dark: true },
+]
+
+const SIDEBAR_COLORS = [
+  { name: "Sidebar · texto", hex: "#B9CCC2", token: "--ht-sidebar-text", className: "bg-sidebar-text" },
+  { name: "Sidebar · secundário", hex: "#8FA89B", token: "--ht-sidebar-muted", className: "bg-sidebar-muted" },
+  { name: "Sidebar · terciário", hex: "#6E8B7C", token: "--ht-sidebar-subtle", className: "bg-sidebar-subtle", dark: true },
+]
+
+const AVATAR_COLORS = [
+  { name: "a1", hex: "#2B5748", token: "--ht-a1", className: "bg-a1", dark: true },
+  { name: "a2", hex: "#B68C1C", token: "--ht-a2", className: "bg-a2", dark: true },
+  { name: "a3", hex: "#5E6B7A", token: "--ht-a3", className: "bg-a3", dark: true },
+  { name: "a4", hex: "#8A5A3E", token: "--ht-a4", className: "bg-a4", dark: true },
+  { name: "a5", hex: "#6A4E8A", token: "--ht-a5", className: "bg-a5", dark: true },
+  { name: "a6", hex: "#3E7A63", token: "--ht-a6", className: "bg-a6", dark: true },
 ]
 
 const TYPE_SCALE = [
@@ -199,18 +232,18 @@ export default function StyleGuidePage() {
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 bg-sidebar px-5 py-6 text-sidebar-foreground lg:flex">
         <Logo tone="inverse" />
         <nav aria-label="Seções do style guide" className="flex flex-col gap-1">
-          <span className="mb-2 px-3 ht-eyebrow text-white/40">Conteúdo</span>
+          <span className="mb-2 px-3 ht-eyebrow text-sidebar-subtle">Conteúdo</span>
           {NAV.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="rounded-lg px-3 py-2 text-[13px] font-medium text-white/75 transition-colors hover:bg-sidebar-accent hover:text-white"
+              className="rounded-lg px-3 py-2 text-[13px] font-medium text-sidebar-text transition-colors hover:bg-sidebar-accent hover:text-white"
             >
               {item.label}
             </a>
           ))}
         </nav>
-        <p className="mt-auto px-3 text-[11px] text-white/40">HairTech 1.0 · Sistema de design v1</p>
+        <p className="mt-auto px-3 text-[11px] text-sidebar-subtle">HairTech 1.0 · Sistema de design v1</p>
       </aside>
 
       <main className="min-w-0 flex-1 px-4 py-10 sm:px-10 lg:px-16">
@@ -299,7 +332,35 @@ export default function StyleGuidePage() {
                   <Swatch key={c.token} {...c} />
                 ))}
               </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {STATUS_TINTS.map((c) => (
+                  <Swatch key={c.token} {...c} />
+                ))}
+              </div>
             </Subsection>
+            <Subsection title="Apoio">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {SUPPORT_COLORS.map((c) => (
+                  <Swatch key={c.token} {...c} />
+                ))}
+              </div>
+            </Subsection>
+            <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+              <Subsection title="Sidebar">
+                <div className="grid grid-cols-3 gap-3">
+                  {SIDEBAR_COLORS.map((c) => (
+                    <Swatch key={c.token} {...c} />
+                  ))}
+                </div>
+              </Subsection>
+              <Subsection title="Avatares">
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+                  {AVATAR_COLORS.map((c) => (
+                    <Swatch key={c.token} {...c} />
+                  ))}
+                </div>
+              </Subsection>
+            </div>
           </Section>
 
           {/* 02 · Tipografia */}
@@ -477,6 +538,7 @@ export default function StyleGuidePage() {
                   <Award /> Destaque
                 </Badge>
                 <Badge tone="success">Ativo</Badge>
+                <Badge tone="pending">Pendente</Badge>
                 <Badge tone="neutral">Inativo</Badge>
                 <Badge tone="info">
                   <Tag /> Coloração
@@ -524,7 +586,7 @@ export default function StyleGuidePage() {
                     type="tel"
                     icon={<Phone />}
                     defaultValue="(69) 99988-7766"
-                    trailing={<CircleCheck className="text-st-confirm" />}
+                    trailing={<CircleCheck className="text-success" />}
                     aria-describedby="sg-tel-help"
                   />
                   <FieldDescription id="sg-tel-help">Texto de ajuda abaixo do campo.</FieldDescription>

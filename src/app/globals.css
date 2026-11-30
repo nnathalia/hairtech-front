@@ -34,21 +34,42 @@
   --ht-muted-2: #9aa0ab;
   --ht-border: #e5e7eb;
 
-  /* 01 · Cores — status (mesma saturação/luminosidade, só o matiz muda) */
+  /* 01 · Cores — apoio (bordas e texto sobre dourado) */
+  --ht-green-border: #cfe2d7;
+  --ht-gold-ink: #3a2e06;
+
+  /* 01 · Cores — status (mesma saturação/luminosidade, só o matiz muda)
+     Cada status tem a cor do texto/ponto e o fundo da pastilha (-bg). */
   --ht-st-confirm: #2b5748;
+  --ht-st-confirm-bg: #d6eee1;
   --ht-st-done: #8a6d12;
+  --ht-st-done-bg: #f6ecc4;
   --ht-st-cancel: #b23a3a;
+  --ht-st-cancel-bg: #f6e4e2;
+  --ht-st-cancel-border: #ebd3d1;
   --ht-st-progress: #2563a8;
-  --ht-st-pending: #6b7280;
-  --ht-st-no-show: #a35418;
+  --ht-st-progress-bg: #e3ecf6;
+  --ht-st-pending: #b8860b;
+  --ht-st-pending-bg: #fbf3dd;
+  --ht-st-neutral: #6b7280;
+  --ht-st-neutral-bg: #f0f1f3;
+
+  /* Validação de campo / sucesso */
+  --ht-success: #1f8a5b;
+  --ht-success-bg: #ecf7f1;
+
+  /* Sidebar (texto sobre o verde profundo) */
+  --ht-sidebar-text: #b9ccc2;
+  --ht-sidebar-muted: #8fa89b;
+  --ht-sidebar-subtle: #6e8b7c;
 
   /* 06 · Avatares — paleta rotativa de 6 tons */
   --ht-a1: #2b5748;
   --ht-a2: #b68c1c;
-  --ht-a3: #4a6385;
-  --ht-a4: #9a5b3c;
-  --ht-a5: #6b4c9a;
-  --ht-a6: #3f7d6e;
+  --ht-a3: #5e6b7a;
+  --ht-a4: #8a5a3e;
+  --ht-a5: #6a4e8a;
+  --ht-a6: #3e7a63;
 
   /* 03 · Raio de borda */
   --ht-r-sm: 7px;
@@ -88,7 +109,7 @@
   --chart-5: var(--ht-a5);
 
   --sidebar: var(--ht-green-d);
-  --sidebar-foreground: #ffffff;
+  --sidebar-foreground: var(--ht-sidebar-text);
   --sidebar-primary: var(--ht-gold);
   --sidebar-primary-foreground: var(--ht-ink);
   --sidebar-accent: rgb(255 255 255 / 0.08);
@@ -109,6 +130,13 @@
   --color-gold: var(--ht-gold);
   --color-gold-d: var(--ht-gold-d);
   --color-gold-l: var(--ht-gold-l);
+  --color-green-border: var(--ht-green-border);
+  --color-gold-ink: var(--ht-gold-ink);
+  --color-success: var(--ht-success);
+  --color-success-bg: var(--ht-success-bg);
+  --color-sidebar-text: var(--ht-sidebar-text);
+  --color-sidebar-muted: var(--ht-sidebar-muted);
+  --color-sidebar-subtle: var(--ht-sidebar-subtle);
 
   /* Neutros */
   --color-canvas: var(--ht-bg);
@@ -119,11 +147,18 @@
 
   /* Status */
   --color-st-confirm: var(--ht-st-confirm);
+  --color-st-confirm-bg: var(--ht-st-confirm-bg);
   --color-st-done: var(--ht-st-done);
+  --color-st-done-bg: var(--ht-st-done-bg);
   --color-st-cancel: var(--ht-st-cancel);
+  --color-st-cancel-bg: var(--ht-st-cancel-bg);
+  --color-st-cancel-border: var(--ht-st-cancel-border);
   --color-st-progress: var(--ht-st-progress);
+  --color-st-progress-bg: var(--ht-st-progress-bg);
   --color-st-pending: var(--ht-st-pending);
-  --color-st-no-show: var(--ht-st-no-show);
+  --color-st-pending-bg: var(--ht-st-pending-bg);
+  --color-st-neutral: var(--ht-st-neutral);
+  --color-st-neutral-bg: var(--ht-st-neutral-bg);
 
   /* Avatares */
   --color-a1: var(--ht-a1);

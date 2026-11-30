@@ -15,13 +15,13 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-green text-white shadow-sm hover:bg-green-d",
-        gold: "bg-gold text-ink shadow-sm hover:bg-gold-d focus-visible:ring-gold/35",
+        gold: "bg-gold text-gold-ink shadow-sm hover:bg-gold-d focus-visible:ring-gold/35",
         outline:
-          "border-border bg-surface text-ink shadow-sm hover:border-green/30 hover:bg-green-tint hover:text-green-d aria-expanded:bg-green-tint",
+          "border-border bg-surface text-ink shadow-sm hover:border-green-border hover:bg-green-tint hover:text-green-d aria-expanded:bg-green-tint",
         ghost:
           "text-subtle hover:bg-green-tint hover:text-green-d aria-expanded:bg-green-tint",
         destructive:
-          "border-st-cancel/30 bg-surface text-st-cancel hover:border-st-cancel hover:bg-st-cancel hover:text-white focus-visible:ring-st-cancel/25",
+          "border-st-cancel-border bg-surface text-st-cancel hover:border-st-cancel hover:bg-st-cancel hover:text-white focus-visible:ring-st-cancel/25",
         link: "h-auto px-0 text-green underline-offset-4 hover:underline",
       },
       size: {

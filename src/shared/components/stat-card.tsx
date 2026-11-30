@@ -36,8 +36,8 @@ function StatCard({ label, value, icon, trend, className }: StatCardProps) {
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
               positive
-                ? "bg-st-confirm/10 text-st-confirm"
-                : "bg-st-cancel/10 text-st-cancel"
+                ? "bg-success-bg text-success"
+                : "bg-st-cancel-bg text-st-cancel"
             )}
           >
             {positive ? (

@@ -13,13 +13,13 @@ const badgeVariants = cva(
   {
     variants: {
       tone: {
-        success: "bg-st-confirm/10 text-st-confirm",
-        done: "bg-gold-l/60 text-st-done",
-        info: "bg-st-progress/10 text-st-progress",
-        danger: "bg-st-cancel/10 text-st-cancel",
-        warning: "bg-st-no-show/10 text-st-no-show",
-        neutral: "bg-st-pending/10 text-st-pending",
-        gold: "bg-gold text-ink",
+        success: "bg-st-confirm-bg text-st-confirm",
+        done: "bg-st-done-bg text-st-done",
+        info: "bg-st-progress-bg text-st-progress",
+        danger: "bg-st-cancel-bg text-st-cancel",
+        pending: "bg-st-pending-bg text-st-pending",
+        neutral: "bg-st-neutral-bg text-st-neutral",
+        gold: "bg-gold text-gold-ink",
       },
     },
     defaultVariants: {

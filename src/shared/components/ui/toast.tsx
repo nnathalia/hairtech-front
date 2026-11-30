@@ -25,10 +25,10 @@ import { cn } from "@/shared/utils/cn"
 type ToastType = "success" | "warning" | "error" | "info"
 
 const TOAST_STYLES: Record<ToastType, { icon: LucideIcon; tone: string }> = {
-  success: { icon: CircleCheck, tone: "bg-st-confirm/10 text-st-confirm" },
-  warning: { icon: TriangleAlert, tone: "bg-gold-l/70 text-st-done" },
-  error: { icon: CircleX, tone: "bg-st-cancel/10 text-st-cancel" },
-  info: { icon: Info, tone: "bg-st-progress/10 text-st-progress" },
+  success: { icon: CircleCheck, tone: "bg-success-bg text-success" },
+  warning: { icon: TriangleAlert, tone: "bg-st-pending-bg text-st-pending" },
+  error: { icon: CircleX, tone: "bg-st-cancel-bg text-st-cancel" },
+  info: { icon: Info, tone: "bg-st-progress-bg text-st-progress" },
 }
 
 function isToastType(value: unknown): value is ToastType {
