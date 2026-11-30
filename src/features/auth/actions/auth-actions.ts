@@ -2,14 +2,13 @@
 
 import { redirect } from "next/navigation"
 
+import { HOME_PATH } from "../constants"
 import * as authApi from "../services/auth-api"
 import { createSession } from "../services/session"
 import type { AuthFormState } from "../types/auth"
 import { toUserMessage } from "../utils/api-error"
 import { validatePassword } from "../utils/password-rules"
-
-/** Para onde o usuário vai depois de entrar. Trocar pelo painel quando ele existir. */
-const HOME_PATH = "/"
+import { safeNextPath } from "../utils/route-access"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -31,6 +30,8 @@ export async function loginAction(
 ): Promise<AuthFormState> {
   const email = readText(formData, "email").trim().toLowerCase()
   const password = readText(formData, "password")
+  // Página que o usuário tentou abrir antes de ser mandado ao login (?next=).
+  const destination = safeNextPath(readText(formData, "next"))
 
   const fieldErrors = {
     email: validateEmail(email),
@@ -51,7 +52,7 @@ export async function loginAction(
     }
   }
 
-  redirect(HOME_PATH)
+  redirect(destination)
 }
 
 /** RF04 — Solicita o link de recuperação de senha. */

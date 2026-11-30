@@ -15,6 +15,7 @@ import {
   AuthFormHeader,
   AuthSubmitButton,
 } from "./auth-form-parts"
+import { LoginNextInput } from "./login-next-input"
 import { PasswordInput } from "./password-input"
 
 /** Tela 01 · Login · RF01. */
@@ -32,6 +33,10 @@ function LoginForm({ notice }: { notice?: React.ReactNode }) {
       {notice}
 
       <form action={formAction} noValidate className="mt-6 flex flex-col">
+        <React.Suspense fallback={null}>
+          <LoginNextInput />
+        </React.Suspense>
+
         <Field>
           <FieldLabel htmlFor="email">E-mail</FieldLabel>
           <Input
