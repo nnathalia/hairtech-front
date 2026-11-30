@@ -127,6 +127,7 @@ const STATUS_TINTS = [
 const SUPPORT_COLORS = [
   { name: "Sucesso / validado", hex: "#1F8A5B", token: "--ht-success", className: "bg-success", dark: true },
   { name: "Fundo sucesso", hex: "#ECF7F1", token: "--ht-success-bg", className: "bg-success-bg" },
+  { name: "Texto sobre sucesso", hex: "#14563A", token: "--ht-success-ink", className: "bg-success-ink", dark: true },
   { name: "Borda verde", hex: "#CFE2D7", token: "--ht-green-border", className: "bg-green-border" },
   { name: "Borda cancelado", hex: "#EBD3D1", token: "--ht-st-cancel-border", className: "bg-st-cancel-border" },
   { name: "Texto sobre dourado", hex: "#3A2E06", token: "--ht-gold-ink", className: "bg-gold-ink", dark: true },
@@ -137,6 +138,10 @@ const SIDEBAR_COLORS = [
   { name: "Sidebar · texto", hex: "#B9CCC2", token: "--ht-sidebar-text", className: "bg-sidebar-text" },
   { name: "Sidebar · secundário", hex: "#8FA89B", token: "--ht-sidebar-muted", className: "bg-sidebar-muted" },
   { name: "Sidebar · terciário", hex: "#6E8B7C", token: "--ht-sidebar-subtle", className: "bg-sidebar-subtle", dark: true },
+  { name: "Painel auth · gradiente início", hex: "#21443A", token: "--ht-panel-from", className: "bg-panel-from", dark: true },
+  { name: "Painel auth · gradiente fim", hex: "#163027", token: "--ht-panel-to", className: "bg-panel-to", dark: true },
+  { name: "Painel auth · texto", hex: "#C9D8D0", token: "--ht-panel-text", className: "bg-panel-text" },
+  { name: "Painel auth · secundário", hex: "#A9C0B4", token: "--ht-panel-muted", className: "bg-panel-muted" },
 ]
 
 const AVATAR_COLORS = [

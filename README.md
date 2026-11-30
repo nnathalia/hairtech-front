@@ -142,9 +142,11 @@ Verde é a cor de marca e de ação; dourado é usado com parcimônia para desta
 | Agendado / Pendente | `#B8860B` | `#FBF3DD` | `text-st-pending` · `bg-st-pending-bg` |
 | Neutro / Não compareceu | `#6B7280` | `#F0F1F3` | `text-st-neutral` · `bg-st-neutral-bg` |
 
-**Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
+**Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`), texto de avisos de sucesso `#14563A` (`text-success-ink`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
 
 **Sidebar** (texto sobre o verde profundo): `#B9CCC2` · `#8FA89B` · `#6E8B7C` (`text-sidebar-text`, `-muted`, `-subtle`).
+
+**Painel das telas de autenticação:** gradiente `#21443A` → `#1E3D32` → `#163027` (`from-panel-from via-green-d to-panel-to`) · texto `#C9D8D0` (`text-panel-text`) · secundário `#A9C0B4` (`text-panel-muted`).
 
 **Avatares:** paleta rotativa `a1` `#2B5748` · `a2` `#B68C1C` · `a3` `#5E6B7A` · `a4` `#8A5A3E` · `a5` `#6A4E8A` · `a6` `#3E7A63`, escolhida de forma determinística a partir do nome.
 
