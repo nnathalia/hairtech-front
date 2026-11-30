@@ -1,12 +1,12 @@
 import "server-only"
 
-import type { ForgotPasswordResponse, LoginResponse } from "../types/auth"
+import type { AuthUser, ForgotPasswordResponse, LoginResponse } from "../types/auth"
 import { ApiError, parseApiErrorMessages } from "../utils/api-error"
 
 /**
  * Chamadas aos endpoints `/auth/*` da API HairTech.
- * Rodam apenas no servidor (Server Actions): a URL da API vem de `API_URL`
- * e o token nunca é exposto ao JavaScript do navegador.
+ * Rodam apenas no servidor (Server Actions e Server Components): a URL da API
+ * vem de `API_URL` e o token nunca é exposto ao JavaScript do navegador.
  */
 function apiUrl(path: string) {
   const base = process.env.API_URL
@@ -14,11 +14,19 @@ function apiUrl(path: string) {
   return new URL(path, base.endsWith("/") ? base : `${base}/`).toString()
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function request<T>(
+  method: "GET" | "POST",
+  path: string,
+  { body, accessToken }: { body?: unknown; accessToken?: string } = {}
+): Promise<T> {
   const response = await fetch(apiUrl(path), {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(body),
+    method,
+    headers: {
+      Accept: "application/json",
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
     cache: "no-store",
   })
 
@@ -32,19 +40,29 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function login(input: { email: string; password: string }) {
-  return post<LoginResponse>("auth/login", input)
+  return request<LoginResponse>("POST", "auth/login", { body: input })
 }
 
 export function requestPasswordReset(input: { email: string }) {
-  return post<ForgotPasswordResponse>("auth/forgot-password", input)
+  return request<ForgotPasswordResponse>("POST", "auth/forgot-password", { body: input })
 }
 
 /** Define a senha a partir do link de convite (primeiro acesso). */
 export function completeFirstAccess(input: { token: string; password: string }) {
-  return post<void>("auth/first-access", input)
+  return request<void>("POST", "auth/first-access", { body: input })
 }
 
 /** Redefine a senha a partir do link de recuperação. */
 export function resetPassword(input: { token: string; password: string }) {
-  return post<void>("auth/reset-password", input)
+  return request<void>("POST", "auth/reset-password", { body: input })
+}
+
+/** Usuário dono do token. 401 se o token estiver ausente, expirado ou encerrado. */
+export function getMe(accessToken: string) {
+  return request<AuthUser>("GET", "auth/me", { accessToken })
+}
+
+/** Encerra apenas a sessão deste token (outros dispositivos continuam logados). */
+export function logout(accessToken: string) {
+  return request<void>("POST", "auth/logout", { accessToken })
 }

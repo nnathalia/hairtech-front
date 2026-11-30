@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation"
 
-import { HOME_PATH } from "../constants"
+import { HOME_PATH, LOGIN_PATH } from "../constants"
 import * as authApi from "../services/auth-api"
-import { createSession } from "../services/session"
+import { createSession, deleteSession, getSessionToken } from "../services/session"
 import type { AuthFormState } from "../types/auth"
 import { toUserMessage } from "../utils/api-error"
 import { validatePassword } from "../utils/password-rules"
@@ -53,6 +53,24 @@ export async function loginAction(
   }
 
   redirect(destination)
+}
+
+/**
+ * Logout: encerra a sessão deste token na API e apaga o cookie.
+ * Mesmo se a API falhar (ex.: token já expirado), o cookie é removido.
+ */
+export async function logoutAction() {
+  const token = await getSessionToken()
+  if (token) {
+    try {
+      await authApi.logout(token)
+    } catch {
+      // A sessão local é encerrada de qualquer forma.
+    }
+  }
+
+  await deleteSession()
+  redirect(`${LOGIN_PATH}?status=saiu`)
 }
 
 /** RF04 — Solicita o link de recuperação de senha. */
