@@ -57,6 +57,13 @@
   /* Validação de campo / sucesso */
   --ht-success: #1f8a5b;
   --ht-success-bg: #ecf7f1;
+  --ht-success-ink: #14563a; /* texto sobre --ht-success-bg */
+
+  /* Painel de marca das telas de autenticação (gradiente + textos) */
+  --ht-panel-from: #21443a;
+  --ht-panel-to: #163027;
+  --ht-panel-text: #c9d8d0;
+  --ht-panel-muted: #a9c0b4;
 
   /* Sidebar (texto sobre o verde profundo) */
   --ht-sidebar-text: #b9ccc2;
@@ -134,6 +141,11 @@
   --color-gold-ink: var(--ht-gold-ink);
   --color-success: var(--ht-success);
   --color-success-bg: var(--ht-success-bg);
+  --color-success-ink: var(--ht-success-ink);
+  --color-panel-from: var(--ht-panel-from);
+  --color-panel-to: var(--ht-panel-to);
+  --color-panel-text: var(--ht-panel-text);
+  --color-panel-muted: var(--ht-panel-muted);
   --color-sidebar-text: var(--ht-sidebar-text);
   --color-sidebar-muted: var(--ht-sidebar-muted);
   --color-sidebar-subtle: var(--ht-sidebar-subtle);
