@@ -129,9 +129,22 @@ Verde é a cor de marca e de ação; dourado é usado com parcimônia para desta
 | `--ht-muted-2` Texto terciário | `#9AA0AB` | `text-subtle-2` |
 | `--ht-border` Borda | `#E5E7EB` | `border-border` |
 
-**Status** (mesma saturação e luminosidade, só o matiz muda): `st-confirm` `#2B5748` · `st-done` `#8A6D12` · `st-cancel` `#B23A3A` · `st-progress` `#2563A8` · `st-pending` `#6B7280` · `st-no-show` `#A35418`.
+**Status** (mesma saturação e luminosidade, só o matiz muda). Cada um tem a cor do texto/ponto e o fundo da pastilha (`-bg`):
 
-**Avatares:** paleta rotativa `a1`…`a6`, escolhida de forma determinística a partir do nome.
+| Status | Texto | Fundo | Utilitários |
+| --- | --- | --- | --- |
+| Confirmado | `#2B5748` | `#D6EEE1` | `text-st-confirm` · `bg-st-confirm-bg` |
+| Concluído | `#8A6D12` | `#F6ECC4` | `text-st-done` · `bg-st-done-bg` |
+| Em andamento | `#2563A8` | `#E3ECF6` | `text-st-progress` · `bg-st-progress-bg` |
+| Cancelado | `#B23A3A` | `#F6E4E2` | `text-st-cancel` · `bg-st-cancel-bg` (borda `#EBD3D1`) |
+| Agendado / Pendente | `#B8860B` | `#FBF3DD` | `text-st-pending` · `bg-st-pending-bg` |
+| Neutro / Não compareceu | `#6B7280` | `#F0F1F3` | `text-st-neutral` · `bg-st-neutral-bg` |
+
+**Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
+
+**Sidebar** (texto sobre o verde profundo): `#B9CCC2` · `#8FA89B` · `#6E8B7C` (`text-sidebar-text`, `-muted`, `-subtle`).
+
+**Avatares:** paleta rotativa `a1` `#2B5748` · `a2` `#B68C1C` · `a3` `#5E6B7A` · `a4` `#8A5A3E` · `a5` `#6A4E8A` · `a6` `#3E7A63`, escolhida de forma determinística a partir do nome.
 
 > Os tokens de marca usam o prefixo `--ht-` para não colidir com as variáveis semânticas do shadcn (`--muted`, `--border`…), que apontam para eles.
 
@@ -180,7 +193,7 @@ import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 | `Field`, `FieldLabel`, `FieldDescription`, `FieldError` | `shared/components/ui/field` | Composição de campo; `FieldLabel required` mostra `*` |
 | `Label` | `shared/components/ui/label` | |
 | `Card` + partes | `shared/components/ui/card` | `size="sm"` para cards compactos |
-| `Badge` | `shared/components/ui/badge` | Tons `success`, `done`, `info`, `danger`, `warning`, `neutral`, `gold` · prop `dot` |
+| `Badge` | `shared/components/ui/badge` | Tons `success`, `done`, `info`, `danger`, `pending`, `neutral`, `gold` · prop `dot` |
 | `Avatar` | `shared/components/ui/avatar` | Iniciais + cor derivada do nome · tamanhos `sm`, `default`, `lg` |
 | `Table` + partes | `shared/components/ui/table` | Cabeçalho em `ht-eyebrow`, hover discreto |
 | `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
