@@ -3,10 +3,29 @@ import { describe, expect, it } from "vitest"
 import {
   ApiError,
   GENERIC_ERROR_MESSAGE,
+  isInactiveAccountError,
   NETWORK_ERROR_MESSAGE,
   parseApiErrorMessages,
   toUserMessage,
 } from "./api-error"
+
+describe("isInactiveAccountError", () => {
+  it("reconhece o 401 de conta desativada", () => {
+    expect(isInactiveAccountError(new ApiError(401, ["Usuário não encontrado ou inativo"]))).toBe(
+      true
+    )
+  })
+
+  it("não confunde com sessão encerrada ou outros status", () => {
+    expect(
+      isInactiveAccountError(new ApiError(401, ["Sessão encerrada. Faça login novamente"]))
+    ).toBe(false)
+    expect(isInactiveAccountError(new ApiError(403, ["Usuário não encontrado ou inativo"]))).toBe(
+      false
+    )
+    expect(isInactiveAccountError(new TypeError("fetch failed"))).toBe(false)
+  })
+})
 
 describe("parseApiErrorMessages", () => {
   it("lê message como string", () => {

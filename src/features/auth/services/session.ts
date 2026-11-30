@@ -2,11 +2,12 @@ import "server-only"
 
 import { cookies } from "next/headers"
 
+import { SESSION_COOKIE } from "../constants"
+
 /**
  * Sessão do painel: o JWT devolvido pela API fica num cookie httpOnly,
  * inacessível ao JavaScript do navegador, com a mesma validade do token.
  */
-export const SESSION_COOKIE = "ht_session"
 
 export async function createSession(accessToken: string, expiresIn: number) {
   const cookieStore = await cookies()

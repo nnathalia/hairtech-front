@@ -6,7 +6,10 @@ import { useSearchParams } from "next/navigation"
 const NOTICES: Record<string, string> = {
   "senha-definida": "Senha criada com sucesso. Entre com seu e-mail e a nova senha.",
   "senha-redefinida":
-    "Senha redefinida com sucesso. As sessões abertas em outros dispositivos foram encerradas.",}
+    "Senha redefinida com sucesso. As sessões abertas em outros dispositivos foram encerradas.",
+  saiu: "Você saiu da sua conta.",
+  "sessao-expirada": "Sua sessão expirou ou foi encerrada. Entre novamente para continuar.",
+  "conta-inativa": "Sua conta foi desativada. Fale com o administrador do salão.",}
 
 /** Confirmação exibida no login após definir ou redefinir a senha (`?status=`). */
 function LoginStatusNotice() {
