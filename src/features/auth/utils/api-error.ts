@@ -23,6 +23,21 @@ export function parseApiErrorMessages(body: unknown): string[] {
   return []
 }
 
+/**
+ * A API responde 401 tanto para sessão encerrada quanto para conta desativada;
+ * só a mensagem diferencia (jwt-auth.guard.ts). Se o texto mudar no backend,
+ * o caso volta a ser tratado como sessão expirada, sem quebrar nada.
+ */
+const INACTIVE_ACCOUNT_MESSAGE = "Usuário não encontrado ou inativo"
+
+export function isInactiveAccountError(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    error.status === 401 &&
+    error.messages.some((message) => message.includes(INACTIVE_ACCOUNT_MESSAGE))
+  )
+}
+
 export const NETWORK_ERROR_MESSAGE =
   "Não foi possível conectar ao servidor. Tente novamente em instantes."
 

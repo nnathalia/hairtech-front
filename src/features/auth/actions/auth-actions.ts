@@ -2,14 +2,13 @@
 
 import { redirect } from "next/navigation"
 
+import { HOME_PATH, LOGIN_PATH } from "../constants"
 import * as authApi from "../services/auth-api"
-import { createSession } from "../services/session"
+import { createSession, deleteSession, getSessionToken } from "../services/session"
 import type { AuthFormState } from "../types/auth"
 import { toUserMessage } from "../utils/api-error"
 import { validatePassword } from "../utils/password-rules"
-
-/** Para onde o usuário vai depois de entrar. Trocar pelo painel quando ele existir. */
-const HOME_PATH = "/"
+import { safeNextPath } from "../utils/route-access"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -31,6 +30,8 @@ export async function loginAction(
 ): Promise<AuthFormState> {
   const email = readText(formData, "email").trim().toLowerCase()
   const password = readText(formData, "password")
+  // Página que o usuário tentou abrir antes de ser mandado ao login (?next=).
+  const destination = safeNextPath(readText(formData, "next"))
 
   const fieldErrors = {
     email: validateEmail(email),
@@ -51,7 +52,29 @@ export async function loginAction(
     }
   }
 
-  redirect(HOME_PATH)
+  redirect(destination)
+}
+
+/**
+ * Encerra a sessão deste navegador: revoga o token na API (se houver) e apaga
+ * o cookie. Mesmo se a API falhar (ex.: token já expirado), o cookie é removido.
+ */
+async function endCurrentSession() {
+  const token = await getSessionToken()
+  if (!token) return
+
+  try {
+    await authApi.logout(token)
+  } catch {
+    // A sessão local é encerrada de qualquer forma.
+  }
+  await deleteSession()
+}
+
+/** Logout: encerra a sessão deste navegador e volta para o login com um aviso. */
+export async function logoutAction() {
+  await endCurrentSession()
+  redirect(`${LOGIN_PATH}?status=saiu`)
 }
 
 /** RF04 — Solicita o link de recuperação de senha. */
@@ -106,6 +129,8 @@ const INVALID_LINK_MESSAGE =
 /**
  * RF03 — Primeiro acesso: define a senha a partir do convite.
  * Se o e-mail veio no link, já entra no painel; senão, segue para o login.
+ * Uma sessão que já estivesse aberta neste navegador (de qualquer conta) é
+ * encerrada antes, para o navegador nunca ficar com a sessão de outra pessoa.
  */
 export async function firstAccessAction(
   _prev: AuthFormState,
@@ -123,6 +148,8 @@ export async function firstAccessAction(
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }
 
+  await endCurrentSession()
+
   if (email) {
     try {
       const { accessToken, expiresIn } = await authApi.login({ email, password: input.password })
@@ -136,7 +163,10 @@ export async function firstAccessAction(
   redirect("/login?status=senha-definida")
 }
 
-/** RF04 — Redefine a senha a partir do link de recuperação. */
+/**
+ * RF04 — Redefine a senha a partir do link de recuperação. Encerra a sessão
+ * aberta neste navegador, se houver, e volta para o login.
+ */
 export async function resetPasswordAction(
   _prev: AuthFormState,
   formData: FormData
@@ -152,5 +182,6 @@ export async function resetPasswordAction(
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }
 
+  await endCurrentSession()
   redirect("/login?status=senha-redefinida")
 }
