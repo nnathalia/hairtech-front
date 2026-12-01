@@ -33,6 +33,8 @@
   --ht-muted: #6b7280;
   --ht-muted-2: #9aa0ab;
   --ht-border: #e5e7eb;
+  --ht-divider: #eeeae1; /* separador entre linhas de tabela, mais quente que a borda */
+  --ht-scrim: #161e1b; /* fundo escurecido atrás de modais (usar com opacidade, ex.: bg-scrim/50) */
 
   /* 01 · Cores — apoio (bordas e texto sobre dourado) */
   --ht-green-border: #cfe2d7;
@@ -156,6 +158,8 @@
   --color-ink: var(--ht-ink);
   --color-subtle: var(--ht-muted);
   --color-subtle-2: var(--ht-muted-2);
+  --color-divider: var(--ht-divider);
+  --color-scrim: var(--ht-scrim);
 
   /* Status */
   --color-st-confirm: var(--ht-st-confirm);
