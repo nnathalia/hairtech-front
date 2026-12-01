@@ -104,6 +104,8 @@ const NEUTRAL_COLORS = [
   { name: "Texto secundário", hex: "#6B7280", token: "--ht-muted", className: "bg-subtle", dark: true },
   { name: "Texto terciário", hex: "#9AA0AB", token: "--ht-muted-2", className: "bg-subtle-2", dark: true },
   { name: "Borda", hex: "#E5E7EB", token: "--ht-border", className: "bg-border" },
+  { name: "Divisor de linhas", hex: "#EEEAE1", token: "--ht-divider", className: "bg-divider" },
+  { name: "Fundo de modal", hex: "#161E1B", token: "--ht-scrim", className: "bg-scrim", dark: true },
 ]
 
 const STATUS_COLORS = [

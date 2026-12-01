@@ -144,6 +144,8 @@ Verde é a cor de marca e de ação; dourado é usado com parcimônia para desta
 
 **Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`), texto de avisos de sucesso `#14563A` (`text-success-ink`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
 
+**Tabelas e modais:** divisor entre linhas `#EEEAE1` (`border-divider`) · fundo atrás de modais `#161E1B` (`bg-scrim/50`).
+
 **Sidebar** (texto sobre o verde profundo): `#B9CCC2` · `#8FA89B` · `#6E8B7C` (`text-sidebar-text`, `-muted`, `-subtle`).
 
 **Painel das telas de autenticação:** gradiente `#21443A` → `#1E3D32` → `#163027` (`from-panel-from via-green-d to-panel-to`) · texto `#C9D8D0` (`text-panel-text`) · secundário `#A9C0B4` (`text-panel-muted`).
@@ -201,6 +203,9 @@ import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 | `Avatar` | `shared/components/ui/avatar` | Iniciais + cor derivada do nome · tamanhos `sm`, `default`, `lg` |
 | `Table` + partes | `shared/components/ui/table` | Cabeçalho em `ht-eyebrow`, hover discreto |
 | `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
+| `Dialog` + partes | `shared/components/ui/dialog` | Modal de formulário (540px) com cabeçalho, corpo rolável e rodapé · fundo `bg-scrim/50` |
+| `AlertDialog` + partes | `shared/components/ui/alert-dialog` | Confirmação centralizada com ícone em círculo (`tone` `success`, `warning`, `danger`) e duas ações |
+| `FilterMenu` | `shared/components/ui/filter-menu` | Filtro em pílula ("Perfil: Todos ▾") com opção única |
 | `StatCard` | `shared/components/stat-card` | Indicador com ícone e variação percentual |
 | `AppointmentStatusBadge` | `features/appointments` | Mapeia os 6 estados do agendamento para o badge correto |
 
