@@ -203,6 +203,9 @@ import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 | `Avatar` | `shared/components/ui/avatar` | Iniciais + cor derivada do nome · tamanhos `sm`, `default`, `lg` |
 | `Table` + partes | `shared/components/ui/table` | Cabeçalho em `ht-eyebrow`, hover discreto |
 | `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
+| `Dialog` + partes | `shared/components/ui/dialog` | Modal de formulário (540px) com cabeçalho, corpo rolável e rodapé · fundo `bg-scrim/50` |
+| `AlertDialog` + partes | `shared/components/ui/alert-dialog` | Confirmação centralizada com ícone em círculo (`tone` `success`, `warning`, `danger`) e duas ações |
+| `FilterMenu` | `shared/components/ui/filter-menu` | Filtro em pílula ("Perfil: Todos ▾") com opção única |
 | `StatCard` | `shared/components/stat-card` | Indicador com ícone e variação percentual |
 | `AppointmentStatusBadge` | `features/appointments` | Mapeia os 6 estados do agendamento para o badge correto |
 
