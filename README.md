@@ -205,7 +205,9 @@ import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 | `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
 | `Dialog` + partes | `shared/components/ui/dialog` | Modal de formulário (540px) com cabeçalho, corpo rolável e rodapé · fundo `bg-scrim/50` |
 | `AlertDialog` + partes | `shared/components/ui/alert-dialog` | Confirmação centralizada com ícone em círculo (`tone` `success`, `warning`, `danger`) e duas ações |
-| `FilterMenu` | `shared/components/ui/filter-menu` | Filtro em pílula ("Perfil: Todos ▾") com opção única |
+| `Sheet` + partes | `shared/components/ui/sheet` | Painel lateral (416px) que entra pela direita, para detalhes sem sair da lista · fundo `bg-scrim/40` |
+| `FilterMenu` | `shared/components/ui/filter-menu` | Filtro em pílula ("Perfil: Todos ▾") com opção única · lista com rolagem (até ~8 opções visíveis) · busca no topo a partir de 8 opções (ou `searchable`), sem distinguir acentos |
+| `DateFilter` | `shared/components/ui/date-filter` | Filtro de data em pílula ("Início: 01/06/2026 ▾") · `min`/`max` · aplica só ao confirmar |
 | `StatCard` | `shared/components/stat-card` | Indicador com ícone e variação percentual |
 | `AppointmentStatusBadge` | `features/appointments` | Mapeia os 6 estados do agendamento para o badge correto |
 
