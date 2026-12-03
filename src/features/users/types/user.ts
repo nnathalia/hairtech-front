@@ -49,6 +49,8 @@ export type User = {
   email: string
   role: UserRole
   active: boolean
+  /** `true` enquanto o usuário não definiu a própria senha (link de primeiro acesso pendente). */
+  firstAccessPending: boolean
   professional: ProfessionalProfile | null
 }
 export type RoleFilter = "ALL" | UserRole
@@ -80,7 +82,7 @@ export type UserFormErrors = Partial<Record<UserFormField, string>>
 export type SaveUserResult =
   | {
       status: "success"
-      /** Link de primeiro acesso, só em desenvolvimento (a API ainda não envia e-mails). */
+      /** Link de primeiro acesso, só em desenvolvimento (a API também o envia por e-mail). */
       devLink?: string
     }
   | { status: "error"; message?: string; fieldErrors?: UserFormErrors }
@@ -93,3 +95,6 @@ export type ToggleUserActiveResult =
   | { status: "success"; active: boolean }
   | { status: "blocked"; appointments: FutureAppointmentsSummary }
   | { status: "error"; message: string }
+
+/** Resultado de `resendFirstAccessLinkAction`. */
+export type ResendFirstAccessLinkResult = { status: "success" } | { status: "error"; message: string }

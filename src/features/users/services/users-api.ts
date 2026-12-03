@@ -24,7 +24,10 @@ export type CreateUserInput = {
   professional?: { specialtyIds: string[]; workDays: WeekDay[] }
 }
 
-/** RF05 — Cria o usuário; em desenvolvimento a API devolve o token de primeiro acesso. */
+/**
+ * RF05 — Cria o usuário. A API envia o link de primeiro acesso por e-mail e,
+ * só em desenvolvimento, também devolve o token.
+ */
 export function createUser(input: CreateUserInput) {
   return apiFetch<{ user: User; firstAccessToken?: string }>("users", {
     method: "POST",
@@ -49,6 +52,14 @@ export function setUserActive(id: string, active: boolean) {
     method: "PATCH",
     body: { active },
   })
+}
+
+/**
+ * Gera um novo link de primeiro acesso (24 h) e o envia por e-mail; o anterior
+ * deixa de valer. Só para usuários ativos que ainda não definiram a senha.
+ */
+export function resendFirstAccessLink(id: string) {
+  return apiFetch<void>(`users/${encodeURIComponent(id)}/first-access-link`, { method: "POST" })
 }
 
 /** Fuso do estabelecimento: o mesmo `APP_TIME_ZONE` da API (padrão: São Paulo). */
