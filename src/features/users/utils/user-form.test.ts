@@ -122,7 +122,19 @@ describe("buildUserUpdate", () => {
   it("não manda dados de profissional para outros perfis", () => {
     const receptionist = { ...original, role: "RECEPTIONIST" as const }
     expect(buildUserUpdate({ ...receptionist, workDays: [] }, receptionist)).toEqual({})
-  })})
+  })
+
+  it("troca de perfil para Recepcionista manda só o perfil", () => {
+    expect(buildUserUpdate({ ...original, role: "RECEPTIONIST" }, original)).toEqual({ role: "RECEPTIONIST" })
+  })
+
+  it("troca de perfil para Profissional manda especialidades e dias, mesmo os já preenchidos", () => {
+    const receptionist: UserFormValues = { ...original, role: "RECEPTIONIST", specialtyIds: [], workDays: [] }
+    expect(
+      buildUserUpdate({ ...receptionist, role: "PROFESSIONAL", specialtyIds: ["s1"], workDays: ["MONDAY"] }, receptionist)
+    ).toEqual({ role: "PROFESSIONAL", professional: { specialtyIds: ["s1"], workDays: ["MONDAY"] } })
+  })
+})
 
 describe("fieldForApiMessage", () => {
   it.each([

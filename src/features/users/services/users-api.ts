@@ -32,7 +32,7 @@ export function createUser(input: CreateUserInput) {
   })
 }
 
-/** Edita só os campos enviados. O perfil (role) não pode ser trocado pela API. */
+/** Edita só os campos enviados, inclusive o perfil de acesso (RN31). */
 export function updateUser(id: string, input: UserUpdatePayload) {
   return apiFetch<User>(`users/${encodeURIComponent(id)}`, { method: "PATCH", body: input })
 }

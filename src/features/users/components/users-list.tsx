@@ -59,7 +59,7 @@ const iconButtonClassName =
 
 type UsersListProps = {
   users: User[]
-  /** O próprio usuário não pode se inativar. */
+  /** O próprio usuário não pode se inativar nem alterar o próprio perfil. */
   currentUserId: string
   /** Opções do cadastro de profissionais (telas 06 / 06b). */
   specialties: UserSpecialty[]
@@ -245,6 +245,7 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
         session={userDialog.state.session}
         onClose={userDialog.close}
         user={userDialog.state.user}
+        currentUserId={currentUserId}
         specialties={specialties}
       />
 

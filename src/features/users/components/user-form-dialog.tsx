@@ -104,11 +104,13 @@ type UserFormDialogProps = {
   onClose: (session: number) => void
   /** Usuário em edição; `null` para um novo cadastro. */
   user: User | null
+  /** O administrador não pode alterar o próprio perfil (RN31). */
+  currentUserId: string
   specialties: UserSpecialty[]
 }
 
 /** Telas 05 · 06 · 06b — Cadastro (e edição) de usuário. RF05 / RF13 / RF16. */
-function UserFormDialog({ open, session, onClose, user, specialties }: UserFormDialogProps) {
+function UserFormDialog({ open, session, onClose, user, currentUserId, specialties }: UserFormDialogProps) {
   const [pending, setPending] = React.useState(false)
 
   return (
@@ -123,6 +125,7 @@ function UserFormDialog({ open, session, onClose, user, specialties }: UserFormD
         <UserForm
           key={session}
           user={user}
+          isSelf={user?.id === currentUserId}
           specialties={specialties}
           onPendingChange={setPending}
           onDone={() => onClose(session)}
@@ -134,12 +137,14 @@ function UserFormDialog({ open, session, onClose, user, specialties }: UserFormD
 
 type UserFormProps = {
   user: User | null
+  /** Editando a própria conta: o perfil fica travado. */
+  isSelf: boolean
   specialties: UserSpecialty[]
   onPendingChange: (pending: boolean) => void
   onDone: () => void
 }
 
-function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps) {
+function UserForm({ user, isSelf, specialties, onPendingChange, onDone }: UserFormProps) {
   const toast = useToast()
   const editing = user !== null
   const [original] = React.useState(() => initialValues(user))
@@ -177,6 +182,7 @@ function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps)
   }
 
   const isProfessional = values.role === "PROFESSIONAL"
+  const roleChanged = editing && values.role !== original.role
   const emailOk = isValidEmail(values.email) && !errors.email
 
   /** Mostra os erros, vai para a etapa do primeiro deles e põe o foco nele. */
@@ -224,7 +230,12 @@ function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps)
       const name = values.name.trim()
       toast.success(
         editing
-          ? { title: "Usuário atualizado", description: `Os dados de ${name} foram salvos.` }
+          ? {
+              title: "Usuário atualizado",
+              description: roleChanged
+                ? `Os dados de ${name} foram salvos e as sessões abertas, encerradas.`
+                : `Os dados de ${name} foram salvos.`,
+            }
           : {
               title: "Convite enviado",
               description: result.devLink ? (
@@ -342,7 +353,7 @@ function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps)
             <fieldset
               aria-required
               aria-invalid={errors.role ? true : undefined}
-              aria-describedby={errors.role || editing ? ids.roleHelp : undefined}
+              aria-describedby={errors.role || isSelf || roleChanged ? ids.roleHelp : undefined}
               className="flex flex-col gap-1.75"
             >
               <legend className="mb-1.75 flex items-center gap-1.5 text-[13px] leading-none font-semibold text-ink">
@@ -357,22 +368,30 @@ function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps)
                     id={`${ids.role}-${option.value}`}
                     name={ids.role}
                     checked={values.role === option.value}
-                    // A API não permite trocar o perfil de um usuário existente.
-                    disabled={editing && values.role !== option.value}
+                    // RN31: o administrador não pode alterar o próprio perfil.
+                    disabled={isSelf && values.role !== option.value}
                     onSelect={() => update("role", option.value)}
                   />
                 ))}
               </div>
               {errors.role ? (
                 <FieldError id={ids.roleHelp}>{errors.role}</FieldError>
+              ) : isSelf ? (
+                <FieldDescription id={ids.roleHelp}>Você não pode alterar o seu próprio perfil.</FieldDescription>
               ) : (
-                editing && (
+                roleChanged && (
                   <FieldDescription id={ids.roleHelp}>
-                    O perfil de acesso não pode ser alterado depois do cadastro.
+                    Ao salvar, as sessões abertas de {user?.name ?? "usuário"} são encerradas.
                   </FieldDescription>
                 )
               )}
             </fieldset>
+
+            {roleChanged && isProfessional && (
+              <Note icon={UserIcon}>
+                O perfil Profissional exige especialidades e dias de atendimento, informados na aba Profissional.
+              </Note>
+            )}
 
             {!editing && (
               <Note icon={Send}>

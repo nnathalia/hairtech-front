@@ -1,3 +1,5 @@
+import type { UserRole } from "@/features/auth/types/auth"
+
 import {
   WEEK_DAYS,
   type UserFormErrors,
@@ -91,10 +93,15 @@ export function validateUserForm(values: UserFormValues): UserFormErrors {
 export type UserUpdatePayload = {
   name?: string
   email?: string
+  role?: UserRole
   professional?: { specialtyIds?: string[]; workDays?: WeekDay[] }
 }
 
-/** Monta a edição com apenas os campos alterados. */
+/**
+ * Monta a edição com apenas os campos alterados. Ao trocar o perfil para
+ * Profissional, especialidades e dias vão sempre: a API os exige de quem nunca
+ * foi profissional e, para quem já foi, eles substituem o perfil anterior.
+ */
 export function buildUserUpdate(values: UserFormValues, original: UserFormValues): UserUpdatePayload {
   const input: UserUpdatePayload = {}
   const name = normalizeName(values.name)
@@ -102,10 +109,17 @@ export function buildUserUpdate(values: UserFormValues, original: UserFormValues
   if (name !== normalizeName(original.name)) input.name = name
   if (email !== normalizeEmail(original.email)) input.email = email
 
+  const roleChanged = values.role !== null && values.role !== original.role
+  if (roleChanged) input.role = values.role ?? undefined
+
   if (values.role === "PROFESSIONAL") {
     const professional: NonNullable<UserUpdatePayload["professional"]> = {}
-    if (!sameItems(values.specialtyIds, original.specialtyIds)) professional.specialtyIds = values.specialtyIds
-    if (!sameItems(values.workDays, original.workDays)) professional.workDays = values.workDays
+    if (roleChanged || !sameItems(values.specialtyIds, original.specialtyIds)) {
+      professional.specialtyIds = values.specialtyIds
+    }
+    if (roleChanged || !sameItems(values.workDays, original.workDays)) {
+      professional.workDays = values.workDays
+    }
     if (Object.keys(professional).length > 0) input.professional = professional
   }
   return input
