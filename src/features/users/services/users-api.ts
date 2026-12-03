@@ -11,9 +11,30 @@ import {
 } from "../utils/future-appointments"
 import type { UserUpdatePayload } from "../utils/user-form"
 
-/** RF05 — Lista todos os usuários (apenas Administrador). */
-export function listUsers() {
-  return apiFetch<User[]>("users")
+type UserListResponse = {
+  data: User[]
+  meta: { page: number; limit: number; total: number; totalPages: number }
+}
+
+/** Máximo por página aceito pela API. */
+const USERS_PAGE_SIZE = 100
+
+/**
+ * RF05 — Lista todos os usuários (apenas Administrador). A API pagina
+ * (`GET /users?page&limit`); a tela busca, filtra e conta tudo no navegador,
+ * então juntamos as páginas aqui.
+ */
+export async function listUsers(): Promise<User[]> {
+  const fetchPage = (page: number) =>
+    apiFetch<UserListResponse>(`users?${new URLSearchParams({ page: String(page), limit: String(USERS_PAGE_SIZE) })}`)
+
+  const first = await fetchPage(1)
+  if (first.meta.totalPages <= 1) return first.data
+
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.totalPages - 1 }, (_, index) => fetchPage(index + 2))
+  )
+  return [first.data, ...rest.map((page) => page.data)].flat()
 }
 
 export type CreateUserInput = {
