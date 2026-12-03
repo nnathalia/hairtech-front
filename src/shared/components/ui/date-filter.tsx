@@ -19,8 +19,24 @@ type DateFilterProps = {
   /** Limites aceitos (AAAA-MM-DD), ex.: o início não passa do fim. */
   min?: string
   max?: string
+  /**
+   * `pill` (padrão): pílula dos filtros ("Início: 01/06/2026 ▾").
+   * `field`: campo retangular só com a data ("01 jun 2026"), para barras de período.
+   */
+  variant?: "pill" | "field"
+  /** Como a data aparece no gatilho. Padrão: "01/06/2026". */
+  formatValue?: (value: string) => string
+  /** Abertura controlada (ex.: abrir o início ao escolher "Personalizado"). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   className?: string
 }
+
+const TRIGGER_CLASS = {
+  pill: "h-8.5 gap-1.75 rounded-full px-3.25 text-[13px] font-medium hover:border-green-border hover:bg-green-tint data-popup-open:border-green-border data-popup-open:bg-green-tint",
+  field:
+    "h-9.5 gap-2.5 rounded-sm px-3 text-[13.5px] hover:border-green-border data-popup-open:border-green data-popup-open:ring-3 data-popup-open:ring-green/15",
+} as const
 
 /** "2026-06-01" → "01/06/2026". */
 function formatDay(date: string) {
@@ -30,11 +46,29 @@ function formatDay(date: string) {
 
 /**
  * Filtro de data em pílula ("Início: 01/06/2026 ▾"), no mesmo visual do
- * `FilterMenu`. Abre um campo de data; a escolha só vale ao aplicar, para a
- * digitação do ano não disparar uma consulta a cada dígito.
+ * `FilterMenu`, ou em campo (`variant="field"`). Abre um campo de data; a
+ * escolha só vale ao aplicar, para a digitação do ano não disparar uma
+ * consulta a cada dígito.
  */
-function DateFilter({ label, icon, value, onValueChange, min, max, className }: DateFilterProps) {
-  const [open, setOpen] = React.useState(false)
+function DateFilter({
+  label,
+  icon,
+  value,
+  onValueChange,
+  min,
+  max,
+  variant = "pill",
+  formatValue = formatDay,
+  open: openProp,
+  onOpenChange,
+  className,
+}: DateFilterProps) {
+  const [openState, setOpenState] = React.useState(false)
+  const open = openProp ?? openState
+  const setOpen = (next: boolean) => {
+    setOpenState(next)
+    onOpenChange?.(next)
+  }
   const [draft, setDraft] = React.useState(value)
   const inputId = React.useId()
 
@@ -56,14 +90,20 @@ function DateFilter({ label, icon, value, onValueChange, min, max, className }: 
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         data-slot="date-filter"
+        aria-label={`${label}: ${formatValue(value)}`}
         className={cn(
-          "inline-flex h-8.5 shrink-0 cursor-pointer items-center gap-1.75 rounded-full border border-border bg-surface px-3.25 text-[13px] font-medium whitespace-nowrap text-ink transition-colors outline-none hover:border-green-border hover:bg-green-tint focus-visible:ring-3 focus-visible:ring-ring/25 data-popup-open:border-green-border data-popup-open:bg-green-tint [&_svg]:shrink-0",
+          "inline-flex shrink-0 cursor-pointer items-center border border-border bg-surface whitespace-nowrap text-ink transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/25 [&_svg]:shrink-0",
+          TRIGGER_CLASS[variant],
           className
         )}
       >
-        {icon && <span aria-hidden className="text-subtle [&_svg]:size-3.75">{icon}</span>}
-        {label}: {formatDay(value)}
-        <ChevronDown aria-hidden className="size-3.5 text-subtle" />
+        {icon && (
+          <span aria-hidden className={cn("text-subtle", variant === "pill" ? "[&_svg]:size-3.75" : "[&_svg]:size-4")}>
+            {icon}
+          </span>
+        )}
+        {variant === "pill" ? `${label}: ${formatValue(value)}` : formatValue(value)}
+        {variant === "pill" && <ChevronDown aria-hidden className="size-3.5 text-subtle" />}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className="z-50 outline-none" sideOffset={6} align="start">
