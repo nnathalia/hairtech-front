@@ -44,7 +44,7 @@ export async function saveUserAction(input: SaveUserInput): Promise<SaveUserResu
     return { status: "error", message: INVALID_REQUEST }
   }
 
-  const fieldErrors = validateUserForm(values, edit?.original)
+  const fieldErrors = validateUserForm(values)
   if (hasErrors(fieldErrors) || !values.role) return { status: "error", fieldErrors }
 
   let devLink: string | undefined
@@ -60,12 +60,8 @@ export async function saveUserAction(input: SaveUserInput): Promise<SaveUserResu
         email,
         role: values.role,
         professional:
-          values.role === "PROFESSIONAL" && values.defaultShiftId
-            ? {
-                specialtyIds: values.specialtyIds,
-                workDays: values.workDays,
-                defaultShiftId: values.defaultShiftId,
-              }
+          values.role === "PROFESSIONAL"
+            ? { specialtyIds: values.specialtyIds, workDays: values.workDays }
             : undefined,
       })
       // A API ainda não envia e-mails; em desenvolvimento ela devolve o token

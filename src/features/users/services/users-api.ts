@@ -2,13 +2,7 @@ import "server-only"
 
 import { apiFetch, type UserRole } from "@/features/auth"
 
-import type {
-  DefaultShift,
-  FutureAppointmentsSummary,
-  User,
-  UserSpecialty,
-  WeekDay,
-} from "../types/user"
+import type { FutureAppointmentsSummary, User, UserSpecialty, WeekDay } from "../types/user"
 import {
   addDays,
   nowInTimeZone,
@@ -22,13 +16,12 @@ export function listUsers() {
   return apiFetch<User[]>("users")
 }
 
-type ProfessionalInput = { specialtyIds: string[]; workDays: WeekDay[]; defaultShiftId: string }
-
 export type CreateUserInput = {
   name: string
   email: string
   role: UserRole
-  professional?: ProfessionalInput
+  /** Obrigatório para o perfil Profissional; os dias seguem o turno padrão do estabelecimento. */
+  professional?: { specialtyIds: string[]; workDays: WeekDay[] }
 }
 
 /** RF05 — Cria o usuário; em desenvolvimento a API devolve o token de primeiro acesso. */
@@ -48,11 +41,6 @@ export function updateUser(id: string, input: UserUpdatePayload) {
 export async function listSpecialties(): Promise<UserSpecialty[]> {
   const { data } = await apiFetch<{ data: UserSpecialty[] }>("specialties?limit=100")
   return data.map(({ id, name }) => ({ id, name }))
-}
-
-/** Turnos padrão do estabelecimento (por horário de início). */
-export function listDefaultShifts() {
-  return apiFetch<DefaultShift[]>("default-shifts")
 }
 
 /** RF06 — Inativa (`false`) ou reativa (`true`) um usuário. */

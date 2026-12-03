@@ -15,8 +15,23 @@ export const WEEK_DAYS = [
 
 export type WeekDay = (typeof WEEK_DAYS)[number]
 
-/** Turno padrão do estabelecimento (`GET /default-shifts`). */
-export type DefaultShift = { id: string; name: string; startTime: string; endTime: string }
+/** Faixa de horário (HH:MM). */
+export type TimeRange = { startTime: string; endTime: string }
+
+/** Um dia da jornada de trabalho do profissional. */
+export type WorkScheduleDay = {
+  dayOfWeek: WeekDay
+  dayName: string
+  dayShortName: string
+  /** Faixas do turno padrão do estabelecimento. */
+  defaultTimeRanges: TimeRange[]
+  /** `true` quando o profissional tem faixas próprias no dia. */
+  customHours: boolean
+  /** Faixas que valem no dia (as próprias ou, sem elas, as do turno padrão). */
+  timeRanges: TimeRange[]
+  startTime: string
+  endTime: string
+}
 
 /** Perfil profissional, presente apenas quando `role` é `PROFESSIONAL`. */
 export type ProfessionalProfile = {
@@ -24,7 +39,7 @@ export type ProfessionalProfile = {
   id: string
   specialties: UserSpecialty[]
   workDays: WeekDay[]
-  workSchedule: { dayOfWeek: WeekDay; defaultShift: { id: string; name: string } | null }[]
+  workSchedule: WorkScheduleDay[]
 }
 
 /** Usuário como devolvido por `GET /users`. */
@@ -36,7 +51,6 @@ export type User = {
   active: boolean
   professional: ProfessionalProfile | null
 }
-
 export type RoleFilter = "ALL" | UserRole
 export type StatusFilter = "ALL" | "ACTIVE" | "INACTIVE"
 
@@ -56,10 +70,9 @@ export type UserFormValues = {
   role: UserRole | null
   specialtyIds: string[]
   workDays: WeekDay[]
-  defaultShiftId: string | null
 }
 
-export type UserFormField = "name" | "email" | "role" | "specialtyIds" | "workDays" | "defaultShiftId"
+export type UserFormField = "name" | "email" | "role" | "specialtyIds" | "workDays"
 
 export type UserFormErrors = Partial<Record<UserFormField, string>>
 

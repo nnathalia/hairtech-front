@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Check,
   CircleCheck,
-  Clock,
   LoaderCircle,
   Lock,
   Mail,
@@ -37,7 +36,6 @@ import { cn } from "@/shared/utils/cn"
 import { saveUserAction } from "../actions/user-actions"
 import {
   WEEK_DAYS,
-  type DefaultShift,
   type User,
   type UserFormErrors,
   type UserFormField,
@@ -71,17 +69,14 @@ const ROLE_OPTIONS: { value: UserRole; label: string; description: string; icon:
 ]
 
 /** Ordem dos campos na tela, para focar o primeiro com erro. */
-const FIELD_ORDER: UserFormField[] = ["name", "email", "role", "specialtyIds", "workDays", "defaultShiftId"]
+const FIELD_ORDER: UserFormField[] = ["name", "email", "role", "specialtyIds", "workDays"]
 const USER_STEP_FIELDS: UserFormField[] = ["name", "email", "role"]
 
 type Step = "user" | "professional"
 
 /** Valores iniciais: vazio no cadastro; os dados do usuário na edição. */
-function initialValues(user: User | null, shifts: DefaultShift[]): UserFormValues {
-  const onlyShift = shifts.length === 1 ? shifts[0].id : null
-  if (!user) {
-    return { name: "", email: "", role: null, specialtyIds: [], workDays: [], defaultShiftId: onlyShift }
-  }
+function initialValues(user: User | null): UserFormValues {
+  if (!user) return { name: "", email: "", role: null, specialtyIds: [], workDays: [] }
   const professional = user.professional
   return {
     name: user.name,
@@ -89,8 +84,6 @@ function initialValues(user: User | null, shifts: DefaultShift[]): UserFormValue
     role: user.role,
     specialtyIds: professional?.specialties.map((specialty) => specialty.id) ?? [],
     workDays: professional?.workDays ?? [],
-    defaultShiftId:
-      professional?.workSchedule.find((day) => day.defaultShift)?.defaultShift?.id ?? onlyShift,
   }
 }
 
@@ -112,11 +105,10 @@ type UserFormDialogProps = {
   /** Usuário em edição; `null` para um novo cadastro. */
   user: User | null
   specialties: UserSpecialty[]
-  shifts: DefaultShift[]
 }
 
 /** Telas 05 · 06 · 06b — Cadastro (e edição) de usuário. RF05 / RF13 / RF16. */
-function UserFormDialog({ open, session, onClose, user, specialties, shifts }: UserFormDialogProps) {
+function UserFormDialog({ open, session, onClose, user, specialties }: UserFormDialogProps) {
   const [pending, setPending] = React.useState(false)
 
   return (
@@ -132,7 +124,6 @@ function UserFormDialog({ open, session, onClose, user, specialties, shifts }: U
           key={session}
           user={user}
           specialties={specialties}
-          shifts={shifts}
           onPendingChange={setPending}
           onDone={() => onClose(session)}
         />
@@ -144,15 +135,14 @@ function UserFormDialog({ open, session, onClose, user, specialties, shifts }: U
 type UserFormProps = {
   user: User | null
   specialties: UserSpecialty[]
-  shifts: DefaultShift[]
   onPendingChange: (pending: boolean) => void
   onDone: () => void
 }
 
-function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFormProps) {
+function UserForm({ user, specialties, onPendingChange, onDone }: UserFormProps) {
   const toast = useToast()
   const editing = user !== null
-  const [original] = React.useState(() => initialValues(user, shifts))
+  const [original] = React.useState(() => initialValues(user))
   const [values, setValues] = React.useState(original)
   const [errors, setErrors] = React.useState<UserFormErrors>({})
   const [message, setMessage] = React.useState<string>()
@@ -174,8 +164,6 @@ function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFo
     specialtiesHelp: `${fieldId}-specialties-help`,
     days: `${fieldId}-days`,
     daysHelp: `${fieldId}-days-help`,
-    shift: `${fieldId}-shift`,
-    shiftHelp: `${fieldId}-shift-help`,
     message: `${fieldId}-message`,
   }
 
@@ -186,7 +174,6 @@ function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFo
     role: `${ids.role}-${values.role ?? ROLE_OPTIONS[0].value}`,
     specialtyIds: ids.specialties,
     workDays: `${ids.days}-${WEEK_DAYS[0]}`,
-    defaultShiftId: ids.shift,
   }
 
   const isProfessional = values.role === "PROFESSIONAL"
@@ -216,7 +203,7 @@ function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFo
     const userErrors = validateUserStep(values)
     if (hasErrors(userErrors)) return showErrors(userErrors)
     if (isProfessional) {
-      const professionalErrors = validateProfessionalStep(values, editing ? original : undefined)
+      const professionalErrors = validateProfessionalStep(values)
       if (hasErrors(professionalErrors)) return showErrors(professionalErrors)
     }
 
@@ -260,7 +247,6 @@ function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFo
       : "Etapa 2 de 2 · Profissional"
 
   const saveLabel = editing ? "Salvar alterações" : "Salvar e enviar convite"
-  const singleShift = shifts.length === 1 ? shifts[0] : null
 
   return (
     <form
@@ -457,46 +443,6 @@ function UserForm({ user, specialties, shifts, onPendingChange, onDone }: UserFo
                 </FieldDescription>
               )}
             </fieldset>
-
-            {singleShift ? (
-              // Com um único turno ele é usado direto; só informamos qual.
-              <p className="flex items-center gap-2 text-xs text-subtle">
-                <Clock aria-hidden className="size-3.5 shrink-0" />
-                Turno padrão: {singleShift.name} · {singleShift.startTime}–{singleShift.endTime}
-              </p>
-            ) : (
-              <Field className="gap-1.75">
-                <FieldLabel htmlFor={ids.shift} required>
-                  Turno padrão
-                </FieldLabel>
-                <select
-                  id={ids.shift}
-                  required
-                  aria-required
-                  value={values.defaultShiftId ?? ""}
-                  onChange={(event) => update("defaultShiftId", event.target.value || null)}
-                  aria-invalid={errors.defaultShiftId ? true : undefined}
-                  aria-describedby={ids.shiftHelp}
-                  className="h-10.5 w-full rounded-sm border border-input bg-surface px-3.25 text-sm text-ink shadow-sm outline-none focus-visible:border-green focus-visible:ring-3 focus-visible:ring-green/15 aria-invalid:border-st-cancel"
-                >
-                  <option value="">
-                    {shifts.length === 0 ? "Nenhum turno padrão cadastrado" : "Selecione o turno"}
-                  </option>
-                  {shifts.map((shift) => (
-                    <option key={shift.id} value={shift.id}>
-                      {shift.name} · {shift.startTime}–{shift.endTime}
-                    </option>
-                  ))}
-                </select>
-                {errors.defaultShiftId ? (
-                  <FieldError id={ids.shiftHelp}>{errors.defaultShiftId}</FieldError>
-                ) : (
-                  <FieldDescription id={ids.shiftHelp}>
-                    Horário dos novos dias de atendimento até o profissional informar o seu.
-                  </FieldDescription>
-                )}
-              </Field>
-            )}
           </>
         )}
 

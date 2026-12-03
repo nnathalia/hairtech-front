@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, getCurrentUser } from "@/features/auth"
 
-import { listDefaultShifts, listSpecialties, listUsers } from "../services/users-api"
+import { listSpecialties, listUsers } from "../services/users-api"
 import { UsersList } from "./users-list"
 
 /**
@@ -18,21 +18,14 @@ async function UsersSection() {
   const data = await loadUsersData()
   if (!data) return <UsersAccessDenied />
 
-  const [users, specialties, shifts] = data
-  return (
-    <UsersList
-      users={users}
-      currentUserId={currentUser.id}
-      specialties={specialties}
-      shifts={shifts}
-    />
-  )
+  const [users, specialties] = data
+  return <UsersList users={users} currentUserId={currentUser.id} specialties={specialties} />
 }
 
 /** Dados da tela; `null` quando a API recusa o acesso (403). */
 async function loadUsersData() {
   try {
-    return await Promise.all([listUsers(), listSpecialties(), listDefaultShifts()])
+    return await Promise.all([listUsers(), listSpecialties()])
   } catch (error) {
     unstable_rethrow(error)
     // O perfil pode ter mudado depois do login: a API é quem decide.

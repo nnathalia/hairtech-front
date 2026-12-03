@@ -20,7 +20,6 @@ import { cn } from "@/shared/utils/cn"
 
 import { toggleUserActiveAction } from "../actions/user-actions"
 import type {
-  DefaultShift,
   FutureAppointmentsSummary,
   RoleFilter,
   StatusFilter,
@@ -64,11 +63,10 @@ type UsersListProps = {
   currentUserId: string
   /** Opções do cadastro de profissionais (telas 06 / 06b). */
   specialties: UserSpecialty[]
-  shifts: DefaultShift[]
 }
 
 /** Tela 04 · Lista de usuários — RF05 / RF06. */
-function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps) {
+function UsersList({ users, currentUserId, specialties }: UsersListProps) {
   const toast = useToast()
   const userDialog = useUserDialog()
   const [search, setSearch] = React.useState("")
@@ -248,7 +246,6 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
         onClose={userDialog.close}
         user={userDialog.state.user}
         specialties={specialties}
-        shifts={shifts}
       />
 
       <InactivateUserDialog
