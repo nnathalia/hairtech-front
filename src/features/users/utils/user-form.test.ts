@@ -22,7 +22,6 @@ const VALID: UserFormValues = {
   role: "RECEPTIONIST",
   specialtyIds: [],
   workDays: [],
-  defaultShiftId: null,
 }
 
 describe("validateName", () => {
@@ -77,12 +76,8 @@ describe("validateUserStep", () => {
 })
 
 describe("validateProfessionalStep", () => {
-  it("exige especialidade, dia e turno", () => {
-    expect(Object.keys(validateProfessionalStep(VALID))).toEqual([
-      "specialtyIds",
-      "workDays",
-      "defaultShiftId",
-    ])
+  it("exige especialidade e dia (o turno vem do padrão do estabelecimento)", () => {
+    expect(Object.keys(validateProfessionalStep(VALID))).toEqual(["specialtyIds", "workDays"])
   })
 })
 
@@ -94,36 +89,8 @@ describe("validateUserForm", () => {
 
   it("profissional completo passa", () => {
     expect(
-      validateUserForm({
-        ...VALID,
-        role: "PROFESSIONAL",
-        specialtyIds: ["s1"],
-        workDays: ["MONDAY"],
-        defaultShiftId: "t1",
-      })
+      validateUserForm({ ...VALID, role: "PROFESSIONAL", specialtyIds: ["s1"], workDays: ["MONDAY"] })
     ).toEqual({})
-  })
-})
-
-describe("turno padrão na edição", () => {
-  const original: UserFormValues = {
-    ...VALID,
-    role: "PROFESSIONAL",
-    specialtyIds: ["s1"],
-    workDays: ["MONDAY", "TUESDAY"],
-    defaultShiftId: "t1",
-  }
-
-  it("só é exigido quando entra um dia novo", () => {
-    const noShift = { ...original, defaultShiftId: null }
-    expect(validateProfessionalStep(noShift, { ...original, defaultShiftId: null })).toEqual({})
-    expect(
-      validateProfessionalStep({ ...noShift, workDays: ["MONDAY", "WEDNESDAY"] }, { ...original, defaultShiftId: null })
-    ).toHaveProperty("defaultShiftId")
-  })
-
-  it("é sempre exigido no cadastro", () => {
-    expect(validateProfessionalStep({ ...original, defaultShiftId: null })).toHaveProperty("defaultShiftId")
   })
 })
 
@@ -134,7 +101,6 @@ describe("buildUserUpdate", () => {
     role: "PROFESSIONAL",
     specialtyIds: ["s1", "s2"],
     workDays: ["MONDAY", "TUESDAY"],
-    defaultShiftId: "t1",
   }
 
   it("sem mudanças não envia nada", () => {
@@ -147,21 +113,9 @@ describe("buildUserUpdate", () => {
     })
   })
 
-  it("dia novo leva o turno junto, mesmo sem trocar o turno (evita o 400 da API)", () => {
+  it("envia só a lista que mudou", () => {
     expect(buildUserUpdate({ ...original, workDays: ["TUESDAY", "WEDNESDAY"] }, original)).toEqual({
-      professional: { workDays: ["TUESDAY", "WEDNESDAY"], defaultShiftId: "t1" },
-    })
-  })
-
-  it("só retirar dias não manda o turno", () => {
-    expect(buildUserUpdate({ ...original, workDays: ["MONDAY"] }, original)).toEqual({
-      professional: { workDays: ["MONDAY"] },
-    })
-  })
-
-  it("troca de turno vai sozinha", () => {
-    expect(buildUserUpdate({ ...original, defaultShiftId: "t2" }, original)).toEqual({
-      professional: { defaultShiftId: "t2" },
+      professional: { workDays: ["TUESDAY", "WEDNESDAY"] },
     })
   })
 
@@ -169,11 +123,21 @@ describe("buildUserUpdate", () => {
     const receptionist = { ...original, role: "RECEPTIONIST" as const }
     expect(buildUserUpdate({ ...receptionist, workDays: [] }, receptionist)).toEqual({})
   })
+
+  it("troca de perfil para Recepcionista manda só o perfil", () => {
+    expect(buildUserUpdate({ ...original, role: "RECEPTIONIST" }, original)).toEqual({ role: "RECEPTIONIST" })
+  })
+
+  it("troca de perfil para Profissional manda especialidades e dias, mesmo os já preenchidos", () => {
+    const receptionist: UserFormValues = { ...original, role: "RECEPTIONIST", specialtyIds: [], workDays: [] }
+    expect(
+      buildUserUpdate({ ...receptionist, role: "PROFESSIONAL", specialtyIds: ["s1"], workDays: ["MONDAY"] }, receptionist)
+    ).toEqual({ role: "PROFESSIONAL", professional: { specialtyIds: ["s1"], workDays: ["MONDAY"] } })
+  })
 })
 
 describe("fieldForApiMessage", () => {
   it.each([
-    ["Informe o turno padrão (defaultShiftId) para os novos dias de atendimento", "defaultShiftId"],
     ["Selecione ao menos uma especialidade", "specialtyIds"],
     ["Selecione ao menos um dia de atendimento", "workDays"],
     ["Nome com caracteres inválidos", "name"],
@@ -182,10 +146,8 @@ describe("fieldForApiMessage", () => {
     expect(fieldForApiMessage(message)).toBe(field)
   })
 
-  it("mensagem ambígua (especialidades ou turno) fica sem campo", () => {
-    expect(
-      fieldForApiMessage("Uma ou mais especialidades ou o turno padrão informados não existem")
-    ).toBeUndefined()
+  it("mensagem do turno padrão fica sem campo (vai para o aviso geral)", () => {
+    expect(fieldForApiMessage("Configure o turno padrão do estabelecimento antes de cadastrar profissionais")).toBeUndefined()
   })
 
   it("fieldErrorsFromApi guarda a primeira mensagem de cada campo", () => {
@@ -205,7 +167,6 @@ describe("isUserFormValues", () => {
     ["lista como texto", { ...VALID, specialtyIds: "s1" }],
     ["perfil desconhecido", { ...VALID, role: "ROOT" }],
     ["dia inválido", { ...VALID, workDays: ["FUNDAY"] }],
-    ["turno numérico", { ...VALID, defaultShiftId: 1 }],
   ])("recusa %s", (_, value) => {
     expect(isUserFormValues(value)).toBe(false)
   })

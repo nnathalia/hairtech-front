@@ -10,6 +10,7 @@ const user = (overrides: Partial<User>): User => ({
   email: "juliette@hairtech.com",
   role: "ADMIN",
   active: true,
+  firstAccessPending: false,
   professional: null,
   ...overrides,
 })

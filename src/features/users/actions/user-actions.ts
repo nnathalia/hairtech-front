@@ -5,8 +5,19 @@ import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, toUserMessage } from "@/features/auth"
 
-import { createUser, getFutureAppointments, setUserActive, updateUser } from "../services/users-api"
-import type { SaveUserResult, ToggleUserActiveResult, UserFormValues } from "../types/user"
+import {
+  createUser,
+  getFutureAppointments,
+  resendFirstAccessLink,
+  setUserActive,
+  updateUser,
+} from "../services/users-api"
+import type {
+  ResendFirstAccessLinkResult,
+  SaveUserResult,
+  ToggleUserActiveResult,
+  UserFormValues,
+} from "../types/user"
 import {
   isFutureAppointmentsConflict,
   parseFutureAppointmentsTotal,
@@ -44,7 +55,7 @@ export async function saveUserAction(input: SaveUserInput): Promise<SaveUserResu
     return { status: "error", message: INVALID_REQUEST }
   }
 
-  const fieldErrors = validateUserForm(values, edit?.original)
+  const fieldErrors = validateUserForm(values)
   if (hasErrors(fieldErrors) || !values.role) return { status: "error", fieldErrors }
 
   let devLink: string | undefined
@@ -60,16 +71,12 @@ export async function saveUserAction(input: SaveUserInput): Promise<SaveUserResu
         email,
         role: values.role,
         professional:
-          values.role === "PROFESSIONAL" && values.defaultShiftId
-            ? {
-                specialtyIds: values.specialtyIds,
-                workDays: values.workDays,
-                defaultShiftId: values.defaultShiftId,
-              }
+          values.role === "PROFESSIONAL"
+            ? { specialtyIds: values.specialtyIds, workDays: values.workDays }
             : undefined,
       })
-      // A API ainda não envia e-mails; em desenvolvimento ela devolve o token
-      // para que o primeiro acesso possa ser testado de ponta a ponta.
+      // A API envia o link por e-mail; em desenvolvimento ela também devolve o
+      // token, para testar o primeiro acesso sem depender da caixa de entrada.
       if (process.env.NODE_ENV === "development" && firstAccessToken) {
         devLink = `/definir-senha?${new URLSearchParams({ token: firstAccessToken, email })}`
       }
@@ -144,4 +151,26 @@ export async function toggleUserActiveAction({
 
   refresh()
   return { status: "success", active }
+}
+
+/** A API responde 503 quando o servidor de e-mail falha; o link anterior continua valendo. */
+const MAIL_UNAVAILABLE =
+  "Não foi possível enviar o e-mail agora. O link anterior continua valendo; tente novamente mais tarde."
+
+/**
+ * Reenvia o link de primeiro acesso (24 h) para quem ainda não definiu a
+ * senha. A API recusa (409) usuários inativos ou que já definiram a senha.
+ */
+export async function resendFirstAccessLinkAction(userId: string): Promise<ResendFirstAccessLinkResult> {
+  if (typeof userId !== "string") return { status: "error", message: INVALID_REQUEST }
+
+  try {
+    await resendFirstAccessLink(userId)
+  } catch (error) {
+    unstable_rethrow(error)
+    return { status: "error", message: toUserMessage(error, { 503: MAIL_UNAVAILABLE }) }
+  }
+
+  refresh()
+  return { status: "success" }
 }

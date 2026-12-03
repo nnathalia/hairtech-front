@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Funnel, Info, Mail, Pencil, Power, Search } from "lucide-react"
+import { Funnel, Info, LoaderCircle, Mail, Pencil, Power, Search } from "lucide-react"
 
 import type { UserRole } from "@/features/auth"
 import { Avatar } from "@/shared/components/ui/avatar"
@@ -16,11 +16,11 @@ import {
   TableRow,
 } from "@/shared/components/ui/table"
 import { useToast } from "@/shared/components/ui/toast"
+import { Tooltip } from "@/shared/components/ui/tooltip"
 import { cn } from "@/shared/utils/cn"
 
-import { toggleUserActiveAction } from "../actions/user-actions"
+import { resendFirstAccessLinkAction, toggleUserActiveAction } from "../actions/user-actions"
 import type {
-  DefaultShift,
   FutureAppointmentsSummary,
   RoleFilter,
   StatusFilter,
@@ -28,6 +28,7 @@ import type {
   UserSpecialty,
 } from "../types/user"
 import { countActive, filterUsers } from "../utils/filter-users"
+import { STICKY_HEADER_CLASS, TABLE_SCROLL_AREA_CLASS } from "../utils/scroll-area"
 import { InactivateUserDialog } from "./inactivate-user-dialog"
 import { SpecialtyChips, UserRoleBadge, UserStatusBadge } from "./user-badges"
 import { useUserDialog } from "./user-dialog-context"
@@ -60,15 +61,14 @@ const iconButtonClassName =
 
 type UsersListProps = {
   users: User[]
-  /** O próprio usuário não pode se inativar. */
+  /** O próprio usuário não pode se inativar nem alterar o próprio perfil. */
   currentUserId: string
   /** Opções do cadastro de profissionais (telas 06 / 06b). */
   specialties: UserSpecialty[]
-  shifts: DefaultShift[]
 }
 
 /** Tela 04 · Lista de usuários — RF05 / RF06. */
-function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps) {
+function UsersList({ users, currentUserId, specialties }: UsersListProps) {
   const toast = useToast()
   const userDialog = useUserDialog()
   const [search, setSearch] = React.useState("")
@@ -111,6 +111,25 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
     })
   }
 
+  /** Usuário com reenvio em andamento (um por vez, como os demais botões da linha). */
+  const [resendingId, setResendingId] = React.useState<string | null>(null)
+
+  function resendLink(user: User) {
+    setResendingId(user.id)
+    startTransition(async () => {
+      const result = await resendFirstAccessLinkAction(user.id)
+      setResendingId(null)
+      if (result.status === "error") {
+        toast.error({ title: "Não foi possível reenviar o link", description: result.message })
+        return
+      }
+      toast.success({
+        title: "Link reenviado",
+        description: `${user.name} vai receber por e-mail um novo link, válido por 24 horas. O anterior deixa de valer.`,
+      })
+    })
+  }
+
   function handlePowerClick(user: User) {
     if (!user.active) {
       // Reativar não tem efeito colateral: dispensa confirmação.
@@ -123,8 +142,8 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-3.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <div className="w-70">
           <Input
             type="search"
@@ -156,16 +175,22 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+      {/* A tabela rola por dentro (no container do Table), com o cabeçalho fixo. */}
+      <div
+        className={cn(
+          "flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm",
+          TABLE_SCROLL_AREA_CLASS
+        )}
+      >
         <Table className="table-fixed">
-          <TableHeader>
+          <TableHeader className={STICKY_HEADER_CLASS}>
             <TableRow>
               <TableHead className="h-auto pt-3.5 pb-2.75 text-[11px]">Usuário</TableHead>
               <TableHead className="h-auto w-47.5 px-0 pt-3.5 pb-2.75 text-[11px]">Especialidade</TableHead>
-              <TableHead className="h-auto w-62.5 px-0 pt-3.5 pb-2.75 text-[11px]">E-mail</TableHead>
+              <TableHead className="h-auto w-75 px-0 pt-3.5 pb-2.75 text-[11px]">E-mail</TableHead>
               <TableHead className="h-auto w-37.5 px-0 pt-3.5 pb-2.75 text-[11px]">Perfil</TableHead>
               <TableHead className="h-auto w-27.5 px-0 pt-3.5 pb-2.75 text-[11px]">Status</TableHead>
-              <TableHead className="h-auto w-22 pt-3.5 pb-2.75 text-right text-[11px]">Ações</TableHead>
+              <TableHead className="h-auto w-30 pt-3.5 pb-2.75 text-right text-[11px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -176,7 +201,12 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
                   <TableCell className="h-auto py-3.25">
                     <div className="flex min-w-0 items-center gap-2.75">
                       <Avatar name={user.name} className="ring-0" />
-                      <span className="truncate text-[13.5px] font-semibold">{user.name}</span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-[13.5px] font-semibold">{user.name}</span>
+                        {user.firstAccessPending && (
+                          <span className="truncate text-[11.5px] text-st-done">1º acesso pendente</span>
+                        )}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell className="h-auto px-0 py-3.25 whitespace-normal">
@@ -196,6 +226,24 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
                   </TableCell>
                   <TableCell className="h-auto py-3.25">
                     <div className="flex justify-end gap-1">
+                      {/* A API só reenvia para usuários ativos com o primeiro acesso pendente. */}
+                      {user.firstAccessPending && user.active && (
+                        <Tooltip content="Reenviar link de primeiro acesso">
+                          <button
+                            type="button"
+                            disabled={pending}
+                            onClick={() => resendLink(user)}
+                            aria-label={`Reenviar link de primeiro acesso para ${user.name}`}
+                            className={iconButtonClassName}
+                          >
+                            {resendingId === user.id ? (
+                              <LoaderCircle aria-hidden className="animate-spin" />
+                            ) : (
+                              <Mail aria-hidden />
+                            )}
+                          </button>
+                        </Tooltip>
+                      )}
                       <button
                         type="button"
                         onClick={() => userDialog.openEdit(user)}
@@ -237,7 +285,7 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
         </Table>
       </div>
 
-      <p className="flex w-full max-w-155 items-center gap-2.5 rounded-lg bg-green-tint px-3.5 py-2.75 text-[12.5px] text-green-d">
+      <p className="flex w-full max-w-155 shrink-0 items-center gap-2.5 rounded-lg bg-green-tint px-3.5 py-2.75 text-[12.5px] text-green-d">
         <Info aria-hidden className="size-4 shrink-0" />
         Inativar um profissional preserva o vínculo histórico dos atendimentos já realizados por ele.
       </p>
@@ -247,8 +295,8 @@ function UsersList({ users, currentUserId, specialties, shifts }: UsersListProps
         session={userDialog.state.session}
         onClose={userDialog.close}
         user={userDialog.state.user}
+        currentUserId={currentUserId}
         specialties={specialties}
-        shifts={shifts}
       />
 
       <InactivateUserDialog

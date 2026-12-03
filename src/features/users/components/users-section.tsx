@@ -1,38 +1,33 @@
-import { Lock } from "lucide-react"
 import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, getCurrentUser } from "@/features/auth"
 
-import { listDefaultShifts, listSpecialties, listUsers } from "../services/users-api"
+import { listSpecialties, listUsers } from "../services/users-api"
+import { AccessDeniedDialog } from "./access-denied-dialog"
 import { UsersList } from "./users-list"
+
+const PAGE = { page: "Gestão de Usuários", article: "a" } as const
 
 /**
  * Busca os usuários na API e entrega à lista interativa. Lê a sessão, então
- * deve ficar dentro de um `<Suspense>`. Só o Administrador vê a lista; a API
- * também recusa (403) para os outros perfis.
+ * deve ficar dentro de um `<Suspense>`. Só o Administrador vê a lista; os
+ * outros perfis veem a tela 08 / 08b (a API também recusa com 403).
  */
 async function UsersSection() {
   const currentUser = await getCurrentUser()
-  if (currentUser.role !== "ADMIN") return <UsersAccessDenied />
+  if (currentUser.role !== "ADMIN") return <AccessDeniedDialog {...PAGE} user={currentUser} />
 
   const data = await loadUsersData()
-  if (!data) return <UsersAccessDenied />
+  if (!data) return <AccessDeniedDialog {...PAGE} user={currentUser} />
 
-  const [users, specialties, shifts] = data
-  return (
-    <UsersList
-      users={users}
-      currentUserId={currentUser.id}
-      specialties={specialties}
-      shifts={shifts}
-    />
-  )
+  const [users, specialties] = data
+  return <UsersList users={users} currentUserId={currentUser.id} specialties={specialties} />
 }
 
 /** Dados da tela; `null` quando a API recusa o acesso (403). */
 async function loadUsersData() {
   try {
-    return await Promise.all([listUsers(), listSpecialties(), listDefaultShifts()])
+    return await Promise.all([listUsers(), listSpecialties()])
   } catch (error) {
     unstable_rethrow(error)
     // O perfil pode ter mudado depois do login: a API é quem decide.
@@ -45,27 +40,6 @@ async function loadUsersData() {
 async function AdminOnly({ children }: { children: React.ReactNode }) {
   const currentUser = await getCurrentUser()
   return currentUser.role === "ADMIN" ? children : null
-}
-
-/**
- * Aviso para quem não é Administrador. Provisório: o diálogo "Acesso não
- * autorizado" (telas 08 / 08b) vai substituí-lo.
- */
-function UsersAccessDenied() {
-  return (
-    <div className="flex max-w-120 items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm">
-      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-st-pending-bg text-st-pending">
-        <Lock className="size-4" />
-      </span>
-      <div className="flex flex-col gap-1">
-        <h2 className="ht-h3 text-ink">Acesso restrito ao Administrador</h2>
-        <p className="ht-sub">
-          A gestão de usuários e permissões é exclusiva do perfil Administrador. Fale com o
-          administrador do estabelecimento se precisar de acesso.
-        </p>
-      </div>
-    </div>
-  )
 }
 
 /** Placeholder enquanto a lista carrega. */

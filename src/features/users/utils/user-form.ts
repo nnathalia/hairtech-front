@@ -1,3 +1,5 @@
+import type { UserRole } from "@/features/auth/types/auth"
+
 import {
   WEEK_DAYS,
   type UserFormErrors,
@@ -69,52 +71,36 @@ export function validateUserStep(values: UserFormValues): UserFormErrors {
   return compact(errors)
 }
 
-/** Dias marcados agora que não estavam no cadastro original. */
-export function addedWorkDays(values: UserFormValues, original?: UserFormValues): WeekDay[] {
-  if (!original) return values.workDays
-  return values.workDays.filter((day) => !original.workDays.includes(day))
-}
-
 /**
- * O turno padrão é obrigatório no cadastro e, na edição, sempre que entra um
- * dia novo: é com ele que a API monta o horário desses dias.
+ * Etapa 2 · Profissional (só para o perfil Profissional). Os dias novos seguem
+ * o turno padrão do estabelecimento; as faixas próprias ficam em Minha Jornada.
  */
-export function requiresDefaultShift(values: UserFormValues, original?: UserFormValues) {
-  if (!original) return true
-  return addedWorkDays(values, original).length > 0
-}
-
-/** Etapa 2 · Profissional (só para o perfil Profissional). `original` na edição. */
-export function validateProfessionalStep(
-  values: UserFormValues,
-  original?: UserFormValues
-): UserFormErrors {
-  const shiftMissing = requiresDefaultShift(values, original) && !values.defaultShiftId
+export function validateProfessionalStep(values: UserFormValues): UserFormErrors {
   const errors: UserFormErrors = {
     specialtyIds: values.specialtyIds.length > 0 ? undefined : "Selecione ao menos uma especialidade.",
     workDays: values.workDays.length > 0 ? undefined : "Selecione ao menos um dia de atendimento.",
-    defaultShiftId: shiftMissing ? "Selecione o turno padrão." : undefined,
   }
   return compact(errors)
 }
 
-export function validateUserForm(values: UserFormValues, original?: UserFormValues): UserFormErrors {
+export function validateUserForm(values: UserFormValues): UserFormErrors {
   const userErrors = validateUserStep(values)
   if (values.role !== "PROFESSIONAL") return userErrors
-  return { ...userErrors, ...validateProfessionalStep(values, original) }
+  return { ...userErrors, ...validateProfessionalStep(values) }
 }
 
 /** Corpo do PATCH /users/:id: só o que mudou. */
 export type UserUpdatePayload = {
   name?: string
   email?: string
-  professional?: { specialtyIds?: string[]; workDays?: WeekDay[]; defaultShiftId?: string }
+  role?: UserRole
+  professional?: { specialtyIds?: string[]; workDays?: WeekDay[] }
 }
 
 /**
- * Monta a edição com apenas os campos alterados. O turno vai junto quando
- * muda e também quando entra um dia novo: sem ele a API recusa (400) se
- * nenhum dos dias mantidos usa turno padrão.
+ * Monta a edição com apenas os campos alterados. Ao trocar o perfil para
+ * Profissional, especialidades e dias vão sempre: a API os exige de quem nunca
+ * foi profissional e, para quem já foi, eles substituem o perfil anterior.
  */
 export function buildUserUpdate(values: UserFormValues, original: UserFormValues): UserUpdatePayload {
   const input: UserUpdatePayload = {}
@@ -123,14 +109,16 @@ export function buildUserUpdate(values: UserFormValues, original: UserFormValues
   if (name !== normalizeName(original.name)) input.name = name
   if (email !== normalizeEmail(original.email)) input.email = email
 
+  const roleChanged = values.role !== null && values.role !== original.role
+  if (roleChanged) input.role = values.role ?? undefined
+
   if (values.role === "PROFESSIONAL") {
     const professional: NonNullable<UserUpdatePayload["professional"]> = {}
-    if (!sameItems(values.specialtyIds, original.specialtyIds)) professional.specialtyIds = values.specialtyIds
-    if (!sameItems(values.workDays, original.workDays)) professional.workDays = values.workDays
-
-    const shiftChanged = values.defaultShiftId !== original.defaultShiftId
-    if (values.defaultShiftId && (shiftChanged || requiresDefaultShift(values, original))) {
-      professional.defaultShiftId = values.defaultShiftId
+    if (roleChanged || !sameItems(values.specialtyIds, original.specialtyIds)) {
+      professional.specialtyIds = values.specialtyIds
+    }
+    if (roleChanged || !sameItems(values.workDays, original.workDays)) {
+      professional.workDays = values.workDays
     }
     if (Object.keys(professional).length > 0) input.professional = professional
   }
@@ -138,18 +126,14 @@ export function buildUserUpdate(values: UserFormValues, original: UserFormValues
 }
 
 /**
- * Associa uma mensagem de validação da API ao campo do formulário, na ordem
- * de prioridade abaixo ("Informe o turno padrão … para os novos dias" é do
- * turno). Quando a própria API não sabe qual dos dois falhou ("especialidades
- * ou o turno padrão … não existem"), a mensagem fica no aviso geral.
+ * Associa uma mensagem de validação da API ao campo do formulário. Mensagens
+ * do turno padrão ("…sem turno padrão configurado") não são de um campo do
+ * formulário e ficam no aviso geral.
  */
 export function fieldForApiMessage(message: string): UserFormField | undefined {
   const text = message.toLowerCase()
-  const shift = text.includes("turno")
-  const specialty = text.includes("especialidade")
-  if (shift && specialty) return undefined
-  if (shift) return "defaultShiftId"
-  if (specialty) return "specialtyIds"
+  if (text.includes("turno")) return undefined
+  if (text.includes("especialidade")) return "specialtyIds"
   if (/\bdias? (de atendimento|da semana)\b/.test(text)) return "workDays"
   if (/\bnome\b/.test(text)) return "name"
   if (text.includes("e-mail")) return "email"
@@ -176,8 +160,7 @@ export function isUserFormValues(value: unknown): value is UserFormValues {
     (v.role === null || v.role === "ADMIN" || v.role === "RECEPTIONIST" || v.role === "PROFESSIONAL") &&
     isStringArray(v.specialtyIds) &&
     isStringArray(v.workDays) &&
-    (v.workDays as string[]).every((day) => (WEEK_DAYS as readonly string[]).includes(day)) &&
-    (v.defaultShiftId === null || typeof v.defaultShiftId === "string")
+    (v.workDays as string[]).every((day) => (WEEK_DAYS as readonly string[]).includes(day))
   )
 }
 
