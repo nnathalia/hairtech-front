@@ -31,6 +31,18 @@ function ChangePasswordForm({ email }: ChangePasswordFormProps) {
   const formRef = React.useRef<HTMLFormElement>(null)
   const [pending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<Extract<ChangePasswordResult, { status: "error" }> | null>(null)
+  const [formKey, setFormKey] = React.useState(0)
+
+  // Com Cache Components, o Next esconde a página com <Activity> em vez de
+  // desmontá-la, e o que foi digitado continuaria lá na volta. Senhas não
+  // devem sobreviver à saída da tela: ao esconder, o formulário é recriado
+  // (campos, visibilidade das senhas e mensagens).
+  React.useLayoutEffect(() => {
+    return () => {
+      setError(null)
+      setFormKey((key) => key + 1)
+    }
+  }, [])
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,7 +77,7 @@ function ChangePasswordForm({ email }: ChangePasswordFormProps) {
         <CardDescription className="text-[12.5px]">Confirme a senha atual para definir uma nova.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <form key={formKey} ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           {/* Permite ao gerenciador de senhas associar a nova senha à conta. */}
           <input type="email" autoComplete="username" value={email} readOnly hidden />
 
