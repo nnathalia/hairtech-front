@@ -70,6 +70,10 @@
   --ht-error-bg: #fbebe9; /* fundo do ícone do toast de erro */
   --ht-error-track: #f3d5d1; /* trilho da barra de progresso de erro */
 
+  /* Listas (painel de notificações, tela 27) */
+  --ht-group-bg: #fbfaf7; /* faixa do cabeçalho de grupo ("Hoje", "Ontem") */
+  --ht-unread-bg: #fbfcfb; /* linha de item ainda não lido */
+
   /* Painel de marca das telas de autenticação (gradiente + textos) */
   --ht-panel-from: #21443a;
   --ht-panel-to: #163027;
@@ -159,6 +163,8 @@
   --color-error: var(--ht-error);
   --color-error-bg: var(--ht-error-bg);
   --color-error-track: var(--ht-error-track);
+  --color-group-bg: var(--ht-group-bg);
+  --color-unread-bg: var(--ht-unread-bg);
   --color-panel-from: var(--ht-panel-from);
   --color-panel-to: var(--ht-panel-to);
   --color-panel-text: var(--ht-panel-text);
