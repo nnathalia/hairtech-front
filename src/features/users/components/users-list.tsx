@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table"
 import { useToast } from "@/shared/components/ui/toast"
+import { Tooltip } from "@/shared/components/ui/tooltip"
 import { cn } from "@/shared/utils/cn"
 
 import { resendFirstAccessLinkAction, toggleUserActiveAction } from "../actions/user-actions"
@@ -227,20 +228,21 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
                     <div className="flex justify-end gap-1">
                       {/* A API só reenvia para usuários ativos com o primeiro acesso pendente. */}
                       {user.firstAccessPending && user.active && (
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => resendLink(user)}
-                          aria-label={`Reenviar link de primeiro acesso para ${user.name}`}
-                          title="Reenviar link de primeiro acesso"
-                          className={iconButtonClassName}
-                        >
-                          {resendingId === user.id ? (
-                            <LoaderCircle aria-hidden className="animate-spin" />
-                          ) : (
-                            <Mail aria-hidden />
-                          )}
-                        </button>
+                        <Tooltip content="Reenviar link de primeiro acesso">
+                          <button
+                            type="button"
+                            disabled={pending}
+                            onClick={() => resendLink(user)}
+                            aria-label={`Reenviar link de primeiro acesso para ${user.name}`}
+                            className={iconButtonClassName}
+                          >
+                            {resendingId === user.id ? (
+                              <LoaderCircle aria-hidden className="animate-spin" />
+                            ) : (
+                              <Mail aria-hidden />
+                            )}
+                          </button>
+                        </Tooltip>
                       )}
                       <button
                         type="button"
