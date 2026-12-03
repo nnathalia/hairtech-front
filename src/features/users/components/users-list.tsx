@@ -27,6 +27,7 @@ import type {
   UserSpecialty,
 } from "../types/user"
 import { countActive, filterUsers } from "../utils/filter-users"
+import { STICKY_HEADER_CLASS, TABLE_SCROLL_AREA_CLASS } from "../utils/scroll-area"
 import { InactivateUserDialog } from "./inactivate-user-dialog"
 import { SpecialtyChips, UserRoleBadge, UserStatusBadge } from "./user-badges"
 import { useUserDialog } from "./user-dialog-context"
@@ -140,8 +141,8 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-3.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <div className="w-70">
           <Input
             type="search"
@@ -173,9 +174,15 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+      {/* A tabela rola por dentro (no container do Table), com o cabeçalho fixo. */}
+      <div
+        className={cn(
+          "flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm",
+          TABLE_SCROLL_AREA_CLASS
+        )}
+      >
         <Table className="table-fixed">
-          <TableHeader>
+          <TableHeader className={STICKY_HEADER_CLASS}>
             <TableRow>
               <TableHead className="h-auto pt-3.5 pb-2.75 text-[11px]">Usuário</TableHead>
               <TableHead className="h-auto w-47.5 px-0 pt-3.5 pb-2.75 text-[11px]">Especialidade</TableHead>
@@ -276,7 +283,7 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
         </Table>
       </div>
 
-      <p className="flex w-full max-w-155 items-center gap-2.5 rounded-lg bg-green-tint px-3.5 py-2.75 text-[12.5px] text-green-d">
+      <p className="flex w-full max-w-155 shrink-0 items-center gap-2.5 rounded-lg bg-green-tint px-3.5 py-2.75 text-[12.5px] text-green-d">
         <Info aria-hidden className="size-4 shrink-0" />
         Inativar um profissional preserva o vínculo histórico dos atendimentos já realizados por ele.
       </p>
