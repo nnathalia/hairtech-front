@@ -35,7 +35,7 @@ export async function apiRequest<T>(
   const data: unknown = text ? JSON.parse(text) : undefined
 
   if (!response.ok) {
-    throw new ApiError(response.status, parseApiErrorMessages(data))
+    throw new ApiError(response.status, parseApiErrorMessages(data), data)
   }
   return data as T
 }

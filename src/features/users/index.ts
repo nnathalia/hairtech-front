@@ -4,4 +4,5 @@ export { AccessControlSection, AccessControlSectionSkeleton } from "./components
 export { AccessDeniedDialog } from "./components/access-denied-dialog"
 export { NewUserButton, UserDialogProvider } from "./components/user-dialog-context"
 export { AdminOnly, UsersSection, UsersSectionSkeleton } from "./components/users-section"
+export { listUsers } from "./services/users-api"
 export type { User } from "./types/user"

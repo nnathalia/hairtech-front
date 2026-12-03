@@ -2,11 +2,17 @@
 
 import { redirect } from "next/navigation"
 
-import { HOME_PATH, LOGIN_PATH } from "../constants"
+import { HOME_PATH, LOGIN_PATH, SIGN_OUT_PATH } from "../constants"
 import * as authApi from "../services/auth-api"
 import { createSession, deleteSession, getSessionToken } from "../services/session"
 import type { AuthFormState } from "../types/auth"
-import { toUserMessage } from "../utils/api-error"
+import { ApiError, toUserMessage } from "../utils/api-error"
+import {
+  fieldErrorFromApi,
+  validateChangePassword,
+  type ChangePasswordInput,
+  type ChangePasswordResult,
+} from "../utils/change-password"
 import { validatePassword } from "../utils/password-rules"
 import { safeNextPath } from "../utils/route-access"
 
@@ -75,6 +81,38 @@ async function endCurrentSession() {
 export async function logoutAction() {
   await endCurrentSession()
   redirect(`${LOGIN_PATH}?status=saiu`)
+}
+
+/**
+ * RF32 — Tela 28 · O usuário logado troca a própria senha. Os dados vêm do
+ * navegador, então as regras são conferidas de novo aqui. A sessão deste
+ * navegador continua com o novo token devolvido pela API.
+ */
+export async function changePasswordAction(input: ChangePasswordInput): Promise<ChangePasswordResult> {
+  const fields = {
+    currentPassword: typeof input?.currentPassword === "string" ? input.currentPassword : "",
+    newPassword: typeof input?.newPassword === "string" ? input.newPassword : "",
+    confirmNewPassword: typeof input?.confirmNewPassword === "string" ? input.confirmNewPassword : "",
+  }
+  const fieldErrors = validateChangePassword(fields)
+  if (fieldErrors) return { status: "error", fieldErrors }
+
+  const token = await getSessionToken()
+  if (!token) redirect(LOGIN_PATH)
+
+  try {
+    const { accessToken, expiresIn } = await authApi.changePassword(token, fields)
+    await createSession(accessToken, expiresIn)
+    return { status: "success" }
+  } catch (error) {
+    // Sessão encerrada ou conta inativa: o /sair apaga o cookie e avisa no login.
+    if (error instanceof ApiError && error.status === 401) redirect(SIGN_OUT_PATH)
+    if (error instanceof ApiError && error.status === 400) {
+      const fieldError = fieldErrorFromApi(error.messages)
+      if (fieldError) return { status: "error", fieldErrors: fieldError }
+    }
+    return { status: "error", message: toUserMessage(error) }
+  }
 }
 
 /** RF04 — Solicita o link de recuperação de senha. */
