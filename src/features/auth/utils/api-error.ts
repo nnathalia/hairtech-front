@@ -6,12 +6,15 @@
 export class ApiError extends Error {
   readonly status: number
   readonly messages: string[]
+  /** Corpo da resposta, para erros com campos extras (ex.: `appointments` de um 409). */
+  readonly body: unknown
 
-  constructor(status: number, messages: string[]) {
+  constructor(status: number, messages: string[], body?: unknown) {
     super(messages[0] ?? `Erro ${status}`)
     this.name = "ApiError"
     this.status = status
     this.messages = messages
+    this.body = body
   }
 }
 
