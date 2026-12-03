@@ -10,6 +10,42 @@ function apiUrl(path: string) {
   return new URL(path, base.endsWith("/") ? base : `${base}/`).toString()
 }
 
+/** Arquivo devolvido pela API (ex.: PDF), com os cabeçalhos para repassar ao navegador. */
+export type ApiFile = {
+  body: ArrayBuffer
+  contentType: string
+  /** `Content-Disposition` da API (nome do arquivo), quando vier. */
+  contentDisposition: string | null
+}
+
+/**
+ * GET de um arquivo da API HairTech, apenas no servidor. Os erros vêm em JSON,
+ * como nas demais rotas, e sobem como `ApiError`.
+ */
+export async function apiRequestFile(path: string, { accessToken }: { accessToken?: string } = {}): Promise<ApiFile> {
+  const response = await fetch(apiUrl(path), {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    cache: "no-store",
+  })
+
+  if (!response.ok) {
+    const text = await response.text()
+    let data: unknown
+    try {
+      data = text ? JSON.parse(text) : undefined
+    } catch {
+      data = undefined
+    }
+    throw new ApiError(response.status, parseApiErrorMessages(data), data)
+  }
+
+  return {
+    body: await response.arrayBuffer(),
+    contentType: response.headers.get("Content-Type") ?? "application/octet-stream",
+    contentDisposition: response.headers.get("Content-Disposition"),
+  }
+}
+
 /**
  * Requisição JSON à API HairTech, apenas no servidor (a URL vem de `API_URL`).
  * Lança `ApiError` em respostas fora de 2xx. Não sabe nada de sessão: para

@@ -26,6 +26,8 @@ type FilterMenuProps<T extends string> = {
   searchable?: boolean
   /** Texto de exemplo da busca. Padrão: "Buscar…". */
   searchPlaceholder?: string
+  /** Mostra o nome do filtro antes do valor. Sem ele, o gatilho exibe só a opção ("Serviço ▾"). */
+  showLabel?: boolean
   className?: string
 }
 
@@ -57,6 +59,7 @@ function FilterMenu<T extends string>({
   onValueChange,
   searchable = options.length > SEARCH_THRESHOLD,
   searchPlaceholder = "Buscar…",
+  showLabel = true,
   className,
 }: FilterMenuProps<T>) {
   const selected = options.find((option) => option.value === value)
@@ -64,7 +67,7 @@ function FilterMenu<T extends string>({
   const trigger = (
     <>
       {icon && <span aria-hidden className="text-subtle [&_svg]:size-3.75">{icon}</span>}
-      {label}: {selected?.label}
+      {showLabel ? `${label}: ${selected?.label ?? ""}` : selected?.label}
       <ChevronDown aria-hidden className="size-3.5 text-subtle" />
     </>
   )
@@ -115,7 +118,11 @@ function FilterMenu<T extends string>({
 
   return (
     <Menu.Root>
-      <Menu.Trigger data-slot="filter-menu" className={cn(triggerClassName, className)}>
+      <Menu.Trigger
+        data-slot="filter-menu"
+        aria-label={showLabel ? undefined : `${label}: ${selected?.label ?? ""}`}
+        className={cn(triggerClassName, className)}
+      >
         {trigger}
       </Menu.Trigger>
       <Menu.Portal>
