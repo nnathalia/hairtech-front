@@ -44,7 +44,7 @@ describe("Toaster / useToast", () => {
   it.each([
     ["success", "text-success"],
     ["warning", "text-st-pending"],
-    ["error", "text-st-cancel"],
+    ["error", "text-error"],
     ["info", "text-st-progress"],
   ] as const)("estiliza o ícone do tipo %s", async (type, expectedClass) => {
     renderWithToaster(type)
@@ -56,6 +56,37 @@ describe("Toaster / useToast", () => {
 
     const icon = document.querySelector("[data-slot=toast-icon]")
     expect(icon).toHaveClass(expectedClass)
+  })
+
+  it("mostra a barra de progresso só quando o toast fecha sozinho", async () => {
+    function Timed() {
+      const toast = useToast()
+      return (
+        <>
+          <button type="button" onClick={() => toast.info({ title: "Com tempo", timeout: 4000 })}>
+            Com tempo
+          </button>
+          <button type="button" onClick={() => toast.info({ title: "Fixo", timeout: 0 })}>
+            Fixo
+          </button>
+        </>
+      )
+    }
+    render(
+      <Toaster>
+        <Timed />
+      </Toaster>
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: "Com tempo" }))
+    await waitFor(() => expect(document.querySelectorAll("[data-slot=toast-icon]")).toHaveLength(1))
+    const bars = () => document.querySelectorAll<HTMLElement>("[data-slot=toast-progress] > div")
+    expect(bars()).toHaveLength(1)
+    expect(bars()[0].getAttribute("style")).toContain("animation-duration: 4000ms")
+
+    await userEvent.click(screen.getByRole("button", { name: "Fixo" }))
+    await waitFor(() => expect(document.querySelectorAll("[data-slot=toast-icon]")).toHaveLength(2))
+    expect(bars()).toHaveLength(1)
   })
 
   it("fecha o toast pelo botão de fechar", async () => {

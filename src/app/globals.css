@@ -61,6 +61,15 @@
   --ht-success-bg: #ecf7f1;
   --ht-success-ink: #14563a; /* texto sobre --ht-success-bg */
 
+  /* Toasts (tela 26): fundo do ícone, barra de progresso e o vermelho de erro.
+     Sucesso usa --ht-success / --ht-success-bg / --ht-st-confirm-bg; aviso usa --ht-st-pending(-bg). */
+  --ht-info-bg: #eaf2fb; /* fundo do ícone do toast de informação */
+  --ht-info-track: #d5e5f6; /* trilho da barra de progresso de informação */
+  --ht-warning-track: #f1e3b6; /* trilho da barra de progresso de aviso */
+  --ht-error: #c0392b; /* borda, ícone e progresso do toast de erro */
+  --ht-error-bg: #fbebe9; /* fundo do ícone do toast de erro */
+  --ht-error-track: #f3d5d1; /* trilho da barra de progresso de erro */
+
   /* Painel de marca das telas de autenticação (gradiente + textos) */
   --ht-panel-from: #21443a;
   --ht-panel-to: #163027;
@@ -144,6 +153,12 @@
   --color-success: var(--ht-success);
   --color-success-bg: var(--ht-success-bg);
   --color-success-ink: var(--ht-success-ink);
+  --color-info-bg: var(--ht-info-bg);
+  --color-info-track: var(--ht-info-track);
+  --color-warning-track: var(--ht-warning-track);
+  --color-error: var(--ht-error);
+  --color-error-bg: var(--ht-error-bg);
+  --color-error-track: var(--ht-error-track);
   --color-panel-from: var(--ht-panel-from);
   --color-panel-to: var(--ht-panel-to);
   --color-panel-text: var(--ht-panel-text);
@@ -230,6 +245,17 @@
   --shadow-sm: var(--ht-shadow-sm);
   --shadow-md: var(--ht-shadow);
   --shadow-lg: var(--ht-shadow-lg);
+
+  /* Barra de progresso do toast: esvazia até o fechamento automático. */
+  --animate-toast-progress: toast-progress linear forwards;
+  @keyframes toast-progress {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
 }
 
 /* 02 · Escala tipográfica (mesmos nomes do style guide) */
