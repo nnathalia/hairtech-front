@@ -1,6 +1,6 @@
 /**
- * Áreas com rolagem própria (lista de usuários e matriz de permissões): a
- * página fica na altura da janela e só a tabela rola.
+ * Áreas com rolagem própria (tabelas de usuários, clientes, matriz de
+ * permissões, histórico): a página fica na altura da janela e só a tabela rola.
  *
  * Barra fina, só com o polegar (sem as setas), no tom `subtle-2` do design
  * system e trilho transparente. Chrome/Edge/Safari usam `::-webkit-scrollbar`

@@ -4,7 +4,7 @@ import { getRoleLabel, type UserRole } from "@/features/auth"
 import { cn } from "@/shared/utils/cn"
 
 import { PERMISSIONS, ROLE_SUMMARIES, ROLES_IN_ORDER } from "../utils/permissions"
-import { SCROLL_AREA_CLASS, STICKY_HEADER_CLASS } from "../utils/scroll-area"
+import { SCROLL_AREA_CLASS, STICKY_HEADER_CLASS } from "@/shared/utils/scroll-area"
 
 type PermissionsMatrixProps = {
   /** Usuários ativos por perfil, para os cards ao lado da matriz. */
