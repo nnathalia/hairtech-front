@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 
 import { LOGIN_PATH, SIGN_OUT_PATH } from "../constants"
 import { ApiError } from "../utils/api-error"
-import { apiRequest, type ApiMethod } from "./api-request"
+import { apiRequest, apiRequestFile, type ApiMethod } from "./api-request"
 import { getSessionToken } from "./session"
 
 /**
@@ -30,6 +30,24 @@ export async function apiFetch<T>(
 
   try {
     return await apiRequest<T>(method, path, { body, accessToken })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect(SIGN_OUT_PATH)
+    throw error
+  }
+}
+
+/**
+ * Baixa um arquivo da API (ex.: o PDF do faturamento) em nome do usuário
+ * logado, com as mesmas regras de sessão de `apiFetch`. Para usar num Route
+ * Handler: o navegador não tem o token (cookie httpOnly), então o arquivo
+ * passa pelo servidor do front.
+ */
+export async function apiFetchFile(path: string) {
+  const accessToken = await getSessionToken()
+  if (!accessToken) redirect(LOGIN_PATH)
+
+  try {
+    return await apiRequestFile(path, { accessToken })
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SIGN_OUT_PATH)
     throw error
