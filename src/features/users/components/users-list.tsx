@@ -28,7 +28,7 @@ import type {
   UserSpecialty,
 } from "../types/user"
 import { countActive, filterUsers } from "../utils/filter-users"
-import { STICKY_HEADER_CLASS, TABLE_SCROLL_AREA_CLASS } from "../utils/scroll-area"
+import { STICKY_HEADER_CLASS, TABLE_SCROLL_AREA_CLASS } from "@/shared/utils/scroll-area"
 import { InactivateUserDialog } from "./inactivate-user-dialog"
 import { SpecialtyChips, UserRoleBadge, UserStatusBadge } from "./user-badges"
 import { useUserDialog } from "./user-dialog-context"
