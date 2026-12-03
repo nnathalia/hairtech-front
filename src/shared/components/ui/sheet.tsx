@@ -43,8 +43,13 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
   )
 }
 
-/** Cabeçalho com título e botão de fechar. */
-function SheetHeader({ className, children, ...props }: React.ComponentProps<"div">) {
+/** Cabeçalho com título, ações opcionais (ex.: "marcar todas como lidas") e botão de fechar. */
+function SheetHeader({
+  className,
+  children,
+  actions,
+  ...props
+}: React.ComponentProps<"div"> & { actions?: React.ReactNode }) {
   return (
     <div
       data-slot="sheet-header"
@@ -52,6 +57,7 @@ function SheetHeader({ className, children, ...props }: React.ComponentProps<"di
       {...props}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+      {actions}
       <SheetPrimitive.Close
         aria-label="Fechar"
         className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-subtle transition-colors outline-none hover:bg-muted hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/25"
