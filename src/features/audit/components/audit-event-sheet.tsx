@@ -60,7 +60,7 @@ function AuditEventDetails({ log, historyHref }: { log: AuditLog; historyHref?: 
       <Badge dot className="self-start">
         {actionLabel(log.action)}
       </Badge>
-      <p className="mt-3.5 font-heading text-[23px] font-bold tracking-[-0.025em] text-ink">{log.module}</p>
+      <p className="mt-3.5 font-heading text-[23px] font-bold tracking-tight text-ink">{log.module}</p>
 
       <dl className="mt-3.25 flex flex-col">
         <DetailRow icon={<User />} label="Usuário responsável">
@@ -78,7 +78,7 @@ function AuditEventDetails({ log, historyHref }: { log: AuditLog; historyHref?: 
         </DetailRow>
         {target && (target.id || target.name) && (
           <DetailRow icon={<FileText />} label="Registro">
-            <span className="text-[13.5px] font-semibold break-words text-ink">
+            <span className="text-[13.5px] font-semibold wrap-break-word text-ink">
               {target.name ?? (log.action === "Excluir" ? "Registro excluído" : "Sem nome")}
             </span>
             {target.id && (
@@ -111,7 +111,7 @@ function AuditEventDetails({ log, historyHref }: { log: AuditLog; historyHref?: 
           </time>
         </DetailRow>
         <DetailRow icon={<MessageSquare />} label="Descrição">
-          <span className="text-[13.5px] break-words text-ink">{log.description}</span>
+          <span className="text-[13.5px] wrap-break-word text-ink">{log.description}</span>
         </DetailRow>
       </dl>
     </SheetBody>
