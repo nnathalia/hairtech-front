@@ -136,6 +136,18 @@ const SUPPORT_COLORS = [
   { name: "Dourado escuro", hex: "#B68C1C", token: "--ht-gold-d", className: "bg-gold-d", dark: true },
 ]
 
+/** Toasts (tela 26) e painel de notificações (tela 27). */
+const FEEDBACK_COLORS = [
+  { name: "Toast · erro", hex: "#C0392B", token: "--ht-error", className: "bg-error", dark: true },
+  { name: "Toast · fundo erro", hex: "#FBEBE9", token: "--ht-error-bg", className: "bg-error-bg" },
+  { name: "Toast · trilho erro", hex: "#F3D5D1", token: "--ht-error-track", className: "bg-error-track" },
+  { name: "Toast · fundo info", hex: "#EAF2FB", token: "--ht-info-bg", className: "bg-info-bg" },
+  { name: "Toast · trilho info", hex: "#D5E5F6", token: "--ht-info-track", className: "bg-info-track" },
+  { name: "Toast · trilho aviso", hex: "#F1E3B6", token: "--ht-warning-track", className: "bg-warning-track" },
+  { name: "Lista · cabeçalho de grupo", hex: "#FBFAF7", token: "--ht-group-bg", className: "bg-group-bg" },
+  { name: "Lista · item não lido", hex: "#FBFCFB", token: "--ht-unread-bg", className: "bg-unread-bg" },
+]
+
 const SIDEBAR_COLORS = [
   { name: "Sidebar · texto", hex: "#B9CCC2", token: "--ht-sidebar-text", className: "bg-sidebar-text" },
   { name: "Sidebar · secundário", hex: "#8FA89B", token: "--ht-sidebar-muted", className: "bg-sidebar-muted" },
@@ -348,6 +360,13 @@ export default function StyleGuidePage() {
             <Subsection title="Apoio">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {SUPPORT_COLORS.map((c) => (
+                  <Swatch key={c.token} {...c} />
+                ))}
+              </div>
+            </Subsection>
+            <Subsection title="Toasts e notificações">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {FEEDBACK_COLORS.map((c) => (
                   <Swatch key={c.token} {...c} />
                 ))}
               </div>

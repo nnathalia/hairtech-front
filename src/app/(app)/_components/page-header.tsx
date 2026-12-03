@@ -1,4 +1,6 @@
-import { Bell, Search } from "lucide-react"
+import { Search } from "lucide-react"
+
+import { NotificationBell } from "@/features/notifications"
 
 type PageHeaderProps = {
   title: string
@@ -32,14 +34,8 @@ function PageHeader({ title, description, showSearch = false, actions }: PageHea
           </label>
         )}
         {actions}
-        {/* Painel de notificações: tela 27 (seção 09). */}
-        <button
-          type="button"
-          aria-label="Notificações"
-          className="inline-flex size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-surface text-subtle transition-colors outline-none hover:bg-green-tint hover:text-green-d focus-visible:ring-3 focus-visible:ring-ring/25"
-        >
-          <Bell aria-hidden className="size-4.5" />
-        </button>
+        {/* Painel de notificações: tela 27 (RF28). */}
+        <NotificationBell />
       </div>
     </header>
   )

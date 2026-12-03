@@ -144,6 +144,10 @@ Verde é a cor de marca e de ação; dourado é usado com parcimônia para desta
 
 **Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`), texto de avisos de sucesso `#14563A` (`text-success-ink`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
 
+**Toasts (tela 26):** borda, ícone e progresso do erro `#C0392B` sobre `#FBEBE9`, trilho `#F3D5D1` (`border-error` · `text-error` · `bg-error-bg` · `bg-error-track`) · fundo do ícone de informação `#EAF2FB` (`bg-info-bg`) e trilho `#D5E5F6` (`bg-info-track`) · trilho de aviso `#F1E3B6` (`bg-warning-track`). Sucesso usa `success`/`success-bg` com trilho `st-confirm-bg`; aviso usa `st-pending`/`st-pending-bg`.
+
+**Painel de notificações (tela 27):** cabeçalho de grupo ("Hoje", "Ontem") `#FBFAF7` (`bg-group-bg`) · linha não lida `#FBFCFB` (`bg-unread-bg`).
+
 **Tabelas e modais:** divisor entre linhas `#EEEAE1` (`border-divider`) · fundo atrás de modais `#161E1B` (`bg-scrim/50`).
 
 **Sidebar** (texto sobre o verde profundo): `#B9CCC2` · `#8FA89B` · `#6E8B7C` (`text-sidebar-text`, `-muted`, `-subtle`).
@@ -202,10 +206,11 @@ import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 | `Badge` | `shared/components/ui/badge` | Tons `success`, `done`, `info`, `danger`, `pending`, `neutral`, `gold` · prop `dot` |
 | `Avatar` | `shared/components/ui/avatar` | Iniciais + cor derivada do nome · tamanhos `sm`, `default`, `lg` |
 | `Table` + partes | `shared/components/ui/table` | Cabeçalho em `ht-eyebrow`, hover discreto |
-| `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` |
+| `Toaster`, `useToast` | `shared/components/ui/toast` | Base UI Toast · `success`, `warning`, `error`, `info` · borda lateral colorida e barra de progresso até o fechamento (pausa no hover) · empilha no canto inferior direito |
 | `Dialog` + partes | `shared/components/ui/dialog` | Modal de formulário (540px) com cabeçalho, corpo rolável e rodapé · fundo `bg-scrim/50` |
 | `AlertDialog` + partes | `shared/components/ui/alert-dialog` | Confirmação centralizada com ícone em círculo (`tone` `success`, `warning`, `danger`) e duas ações |
-| `Sheet` + partes | `shared/components/ui/sheet` | Painel lateral (416px) que entra pela direita, para detalhes sem sair da lista · fundo `bg-scrim/40` |
+| `Sheet` + partes | `shared/components/ui/sheet` | Painel lateral (416px) que entra pela direita, para detalhes sem sair da lista · fundo `bg-scrim/40` · `SheetHeader actions` põe botões ao lado do fechar |
+| `NotificationBell` | `features/notifications` | Sino da barra superior com ponto de não lidas; abre o painel de notificações (tela 27) |
 | `FilterMenu` | `shared/components/ui/filter-menu` | Filtro em pílula ("Perfil: Todos ▾") com opção única · lista com rolagem (até ~8 opções visíveis) · busca no topo a partir de 8 opções (ou `searchable`), sem distinguir acentos |
 | `DateFilter` | `shared/components/ui/date-filter` | Filtro de data em pílula ("Início: 01/06/2026 ▾") · `min`/`max` · aplica só ao confirmar |
 | `StatCard` | `shared/components/stat-card` | Indicador com ícone e variação percentual |
