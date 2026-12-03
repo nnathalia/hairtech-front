@@ -25,6 +25,21 @@ export function resetPassword(input: { token: string; password: string }) {
   return apiRequest<void>("POST", "auth/reset-password", { body: input })
 }
 
+/**
+ * RF32 — O usuário logado troca a própria senha. A API devolve um novo token
+ * para esta sessão (o antigo deixa de valer) e encerra as outras sessões.
+ * Senha atual incorreta responde 400, não 401.
+ */
+export function changePassword(
+  accessToken: string,
+  input: { currentPassword: string; newPassword: string; confirmNewPassword: string }
+) {
+  return apiRequest<{ accessToken: string; expiresIn: number }>("POST", "auth/change-password", {
+    body: input,
+    accessToken,
+  })
+}
+
 /** Usuário dono do token. 401 se o token estiver ausente, expirado, encerrado ou inativo. */
 export function getMe(accessToken: string) {
   return apiRequest<AuthUser>("GET", "auth/me", { accessToken })
