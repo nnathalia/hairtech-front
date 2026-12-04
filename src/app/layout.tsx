@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Schibsted_Grotesk } from "next/font/google";
 
 import { Toaster } from "@/shared/components/ui/toast";
 
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -28,10 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${schibsted.variable} ${hanken.variable} h-full antialiased`}
-    >
+    <html lang="pt-BR" className={`${fontVariables} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Toaster>{children}</Toaster>
       </body>
