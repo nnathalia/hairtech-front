@@ -9,6 +9,7 @@ import { cn } from "@/shared/utils/cn"
 
 import type { AgendaFilters, AgendaProfessional } from "../types/appointment"
 import { formatDateRange, formatLongDay, isoWeek, relativeDayLabel, weekDates } from "../utils/agenda-date"
+import { DEFAULT_AGENDA_VIEW } from "../utils/agenda-filters"
 
 type AgendaToolbarProps = {
   filters: AgendaFilters
@@ -127,7 +128,7 @@ function AgendaToolbar({
             { value: "dia", label: "Dia" },
             { value: "semana", label: "Semana" },
           ]}
-          onChange={(period) => onChange({ view: period === "semana" ? "semana" : "colunas" })}
+          onChange={(period) => onChange({ view: period === "semana" ? "semana" : DEFAULT_AGENDA_VIEW })}
         />
       </div>
     </div>
