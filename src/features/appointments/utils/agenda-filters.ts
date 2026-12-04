@@ -4,13 +4,15 @@ import { addDays, isCalendarDate, startOfWeek } from "./agenda-date"
 /**
  * Os filtros da agenda ficam na URL (`/?dia=2026-06-12&visao=semana&profissional=…`):
  * o link pode ser compartilhado ou recarregado. `cliente` abre o novo
- * agendamento já com o cliente (vem do perfil do cliente, tela 14).
+ * agendamento já com o cliente (vem do perfil do cliente, tela 14);
+ * `agendamento` abre o detalhe de um agendamento do dia (vem da busca global).
  */
 export const AGENDA_PARAMS = {
   date: "dia",
   view: "visao",
   professionalId: "profissional",
   customerId: "cliente",
+  appointmentId: "agendamento",
 } as const
 
 const VIEWS: readonly AgendaView[] = ["colunas", "linha", "semana"]
@@ -39,6 +41,21 @@ export function parseAgendaFilters(params: SearchParams, today: string): AgendaF
 export function parseCustomerParam(params: SearchParams) {
   const id = first(params[AGENDA_PARAMS.customerId])
   return UUID_PATTERN.test(id) ? id.toLowerCase() : null
+}
+
+/** Agendamento pedido na URL para abrir o detalhe; `null` sem um id válido. */
+export function parseAppointmentParam(params: SearchParams) {
+  const id = first(params[AGENDA_PARAMS.appointmentId])
+  return UUID_PATTERN.test(id) ? id.toLowerCase() : null
+}
+
+/** Agenda no dia do agendamento, já com o detalhe dele aberto. */
+export function appointmentHref(appointment: { id: string; date: string }) {
+  const query = new URLSearchParams({
+    [AGENDA_PARAMS.date]: appointment.date,
+    [AGENDA_PARAMS.appointmentId]: appointment.id,
+  })
+  return `/?${query}`
 }
 
 /** Endereço da agenda com os filtros; os valores padrão ficam fora da URL. */

@@ -35,6 +35,8 @@ type AgendaBoardProps = {
   services: (AgendaService & { active: boolean })[]
   /** Cliente pedido pela URL (perfil do cliente → "Novo agendamento"). */
   initialCustomerId: string | null
+  /** Agendamento pedido pela URL (busca global): abre o detalhe. */
+  initialAppointmentId: string | null
 }
 
 /** Telas 22 · 23 · 24 · Agenda diária (colunas e linha do tempo) e semanal — RF24. */
@@ -49,6 +51,7 @@ function AgendaBoard({
   customers,
   services,
   initialCustomerId,
+  initialAppointmentId,
 }: AgendaBoardProps) {
   const router = useRouter()
   const [, startTransition] = React.useTransition()
@@ -69,6 +72,19 @@ function AgendaBoard({
     if (manage) openCreate({ customerId: initialCustomerId })
     router.replace(agendaHref(filters, serverToday), { scroll: false })
   }, [initialCustomerId, manage, openCreate, router, filters, serverToday])
+
+  // Busca global → agendamento: abre o detalhe (ajuste de estado na renderização) e
+  // limpa a URL. A agenda não remonta quando o agendamento é do dia já aberto,
+  // então o id tratado volta a `null` junto com a URL, e o mesmo pode ser aberto de novo.
+  const [handledAppointmentId, setHandledAppointmentId] = React.useState<string | null>(null)
+  if (initialAppointmentId !== handledAppointmentId) {
+    setHandledAppointmentId(initialAppointmentId)
+    const found = initialAppointmentId && appointments.find((item) => item.id === initialAppointmentId)
+    if (found) setSelected(found)
+  }
+  React.useEffect(() => {
+    if (initialAppointmentId) router.replace(agendaHref(filters, serverToday), { scroll: false })
+  }, [initialAppointmentId, router, filters, serverToday])
 
   function navigate(changes: Partial<AgendaFilters>) {
     startTransition(() => router.push(agendaHref(filters, serverToday, changes), { scroll: false }))

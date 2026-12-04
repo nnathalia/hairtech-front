@@ -9,7 +9,12 @@ import { WEEK_DAYS } from "@/features/users/types/user"
 import { listAppointments } from "../services/appointments-api"
 import type { AgendaFilters, AgendaProfessional, Appointment } from "../types/appointment"
 import { minutesNowInTimeZone, todayInTimeZone } from "../utils/agenda-date"
-import { agendaPeriod, parseAgendaFilters, parseCustomerParam } from "../utils/agenda-filters"
+import {
+  agendaPeriod,
+  parseAgendaFilters,
+  parseAppointmentParam,
+  parseCustomerParam,
+} from "../utils/agenda-filters"
 import { canManageAppointments } from "../utils/appointment-rules"
 import { AgendaBoard } from "./agenda-board"
 
@@ -56,6 +61,7 @@ async function AgendaSection({ searchParams }: AgendaSectionProps) {
       today={today}
       nowMinutes={minutesNowInTimeZone(now)}
       initialCustomerId={parseCustomerParam(params)}
+      initialAppointmentId={parseAppointmentParam(params)}
       {...data}
     />
   )

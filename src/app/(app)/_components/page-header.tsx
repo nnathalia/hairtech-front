@@ -1,6 +1,5 @@
-import { Search } from "lucide-react"
-
 import { NotificationBell } from "@/features/notifications"
+import { GlobalSearch } from "@/features/search"
 
 type PageHeaderProps = {
   title: string
@@ -21,18 +20,7 @@ function PageHeader({ title, description, showSearch = false, actions }: PageHea
       </div>
 
       <div className="ml-auto flex items-center gap-4">
-        {showSearch && (
-          // Busca global: o visual já está aqui; a busca em si chega com as telas de clientes e agenda.
-          <label className="flex h-9.5 w-75 items-center gap-2.25 rounded-sm border border-border bg-canvas px-3 text-subtle-2 focus-within:border-green focus-within:ring-3 focus-within:ring-green/15">
-            <Search aria-hidden className="size-4 shrink-0" />
-            <input
-              type="search"
-              aria-label="Buscar clientes e agendamentos"
-              placeholder="Buscar clientes, agendamentos…"
-              className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-subtle-2"
-            />
-          </label>
-        )}
+        {showSearch && <GlobalSearch />}
         {actions}
         {/* Painel de notificações: tela 27 (RF28). */}
         <NotificationBell />
