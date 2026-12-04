@@ -72,7 +72,7 @@ function Toaster({ children }: { children: React.ReactNode }) {
     <Toast.Provider timeout={DEFAULT_TIMEOUT}>
       {children}
       <Toast.Portal>
-        <Toast.Viewport className="fixed right-4 bottom-4 z-50 mx-auto w-[calc(100vw-2rem)] sm:right-8 sm:bottom-8 sm:w-88">
+        <Toast.Viewport className="fixed right-4 bottom-4 z-60 mx-auto w-[calc(100vw-2rem)] sm:right-8 sm:bottom-8 sm:w-88">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>
