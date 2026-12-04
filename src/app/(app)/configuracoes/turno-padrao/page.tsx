@@ -1,7 +1,7 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { DefaultShiftSection, DefaultShiftSectionSkeleton } from "@/features/default-shift"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../../_components/page-header"
 import { SettingsNav } from "../_components/settings-nav"
@@ -19,9 +19,9 @@ export default function DefaultShiftPage() {
       />
       <SettingsNav />
       <div className="flex flex-1 flex-col px-7.5 py-6.5">
-        <Suspense fallback={<DefaultShiftSectionSkeleton />}>
+        <SuspenseReveal fallback={<DefaultShiftSectionSkeleton />}>
           <DefaultShiftSection />
-        </Suspense>
+        </SuspenseReveal>
       </div>
     </div>
   )

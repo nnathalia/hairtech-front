@@ -1,7 +1,7 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { BillingSection, BillingSectionSkeleton } from "@/features/billing"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../_components/page-header"
 
@@ -21,9 +21,9 @@ export default function BillingPage({
         showSearch
       />
       <div className="px-7.5 py-6.5">
-        <Suspense fallback={<BillingSectionSkeleton />}>
+        <SuspenseReveal fallback={<BillingSectionSkeleton />}>
           <BillingSection searchParams={searchParams} />
-        </Suspense>
+        </SuspenseReveal>
       </div>
     </div>
   )

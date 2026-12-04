@@ -1,9 +1,9 @@
-import { Suspense } from "react"
 import { Settings } from "lucide-react"
 
 import { getCurrentUser, getRoleLabel, LogoutButton } from "@/features/auth"
 import { AppIcon } from "@/shared/components/brand/logo"
 import { Avatar } from "@/shared/components/ui/avatar"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { navGroupsFor } from "./nav-items"
 import { NavLink } from "./nav-link"
@@ -27,9 +27,9 @@ function AppSidebar() {
         </div>
       </div>
 
-      <Suspense fallback={<SidebarSkeleton />}>
+      <SuspenseReveal fallback={<SidebarSkeleton />}>
         <SidebarContent />
-      </Suspense>
+      </SuspenseReveal>
     </aside>
   )
 }

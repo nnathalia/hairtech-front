@@ -8,6 +8,7 @@ import {
   CanScheduleAppointments,
   NewAppointmentButton,
 } from "@/features/appointments"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "./_components/page-header"
 
@@ -39,9 +40,9 @@ export default function AgendaPage({
           }
         />
         <div className="flex min-h-0 flex-1 flex-col px-7.5 py-5.5">
-          <Suspense fallback={<AgendaSectionSkeleton />}>
+          <SuspenseReveal fallback={<AgendaSectionSkeleton />}>
             <AgendaSection searchParams={searchParams} />
-          </Suspense>
+          </SuspenseReveal>
         </div>
       </div>
     </AppointmentDialogProvider>

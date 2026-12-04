@@ -7,6 +7,7 @@ import {
   CustomerProfileSkeleton,
   NewAppointmentLink,
 } from "@/features/customers"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../../_components/page-header"
 
@@ -30,9 +31,9 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
         />
         {/* Em telas estreitas (cartões empilhados) a área de conteúdo rola. */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7.5 py-6.5">
-          <Suspense fallback={<CustomerProfileSkeleton />}>
+          <SuspenseReveal fallback={<CustomerProfileSkeleton />}>
             <CustomerProfileSection params={params} />
-          </Suspense>
+          </SuspenseReveal>
         </div>
       </div>
     </CustomerDialogProvider>
