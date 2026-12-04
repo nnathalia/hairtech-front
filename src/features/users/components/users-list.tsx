@@ -186,7 +186,7 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
           <TableHeader className={STICKY_HEADER_CLASS}>
             <TableRow>
               <TableHead className="h-auto pt-3.5 pb-2.75 text-[11px]">Usuário</TableHead>
-              <TableHead className="h-auto w-47.5 px-0 pt-3.5 pb-2.75 text-[11px]">Especialidade</TableHead>
+              <TableHead className="h-auto w-52.5 pr-5 pl-0 pt-3.5 pb-2.75 text-[11px]">Especialidade</TableHead>
               <TableHead className="h-auto w-75 px-0 pt-3.5 pb-2.75 text-[11px]">E-mail</TableHead>
               <TableHead className="h-auto w-37.5 px-0 pt-3.5 pb-2.75 text-[11px]">Perfil</TableHead>
               <TableHead className="h-auto w-27.5 px-0 pt-3.5 pb-2.75 text-[11px]">Status</TableHead>
@@ -209,7 +209,7 @@ function UsersList({ users, currentUserId, specialties }: UsersListProps) {
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="h-auto px-0 py-3.25 whitespace-normal">
+                  <TableCell className="h-auto pr-5 pl-0 py-3.25 whitespace-normal">
                     <SpecialtyChips specialties={user.professional?.specialties ?? null} />
                   </TableCell>
                   <TableCell className="h-auto px-0 py-3.25">
