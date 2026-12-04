@@ -129,18 +129,23 @@ function Logo({
 
 type AppIconProps = {
   size?: number
+  /** Brilho dourado ao redor do tile. Desligue em fundos escuros, como a sidebar. */
+  glow?: boolean
   className?: string
 }
 
 /** Ícone de app: tile dourado com o símbolo em verde profundo. */
-function AppIcon({ size = 48, className }: AppIconProps) {
+function AppIcon({ size = 48, glow = true, className }: AppIconProps) {
   return (
     <span
       role="img"
       aria-label="HairTech"
       style={{ width: size, height: size, borderRadius: size / 4 }}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center bg-linear-135 from-gold to-gold-d shadow-[0_6px_16px_rgb(184_140_20/0.28),inset_0_1px_0_rgb(255_255_255/0.28)]",
+        "inline-flex shrink-0 items-center justify-center bg-linear-135 from-gold to-gold-d",
+        glow
+          ? "shadow-[0_6px_16px_rgb(184_140_20/0.28),inset_0_1px_0_rgb(255_255_255/0.28)]"
+          : "shadow-[inset_0_1px_0_rgb(255_255_255/0.28)]",
         className
       )}
     >

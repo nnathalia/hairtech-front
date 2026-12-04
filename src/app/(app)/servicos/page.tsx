@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 
 import { NewServiceButton, ServiceDialogProvider, ServicesSection, ServicesSectionSkeleton } from "@/features/services"
 import { AdminOnly } from "@/features/users"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../_components/page-header"
 
@@ -27,9 +28,9 @@ export default function ServicesPage() {
           }
         />
         <div className="flex min-h-0 flex-1 flex-col px-7.5 py-6.5">
-          <Suspense fallback={<ServicesSectionSkeleton />}>
+          <SuspenseReveal fallback={<ServicesSectionSkeleton />}>
             <ServicesSection />
-          </Suspense>
+          </SuspenseReveal>
         </div>
       </div>
     </ServiceDialogProvider>

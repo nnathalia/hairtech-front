@@ -1,7 +1,7 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { AccessControlSection, AccessControlSectionSkeleton } from "@/features/users"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../_components/page-header"
 
@@ -18,9 +18,9 @@ export default function AccessControlPage() {
       />
       {/* Em telas estreitas (matriz e cards empilhados) a área de conteúdo rola. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7.5 py-6.5">
-        <Suspense fallback={<AccessControlSectionSkeleton />}>
+        <SuspenseReveal fallback={<AccessControlSectionSkeleton />}>
           <AccessControlSection />
-        </Suspense>
+        </SuspenseReveal>
       </div>
     </div>
   )

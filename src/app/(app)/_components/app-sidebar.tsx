@@ -1,9 +1,9 @@
-import { Suspense } from "react"
 import { Settings } from "lucide-react"
 
 import { getCurrentUser, getRoleLabel, LogoutButton } from "@/features/auth"
 import { AppIcon } from "@/shared/components/brand/logo"
 import { Avatar } from "@/shared/components/ui/avatar"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { navGroupsFor } from "./nav-items"
 import { NavLink } from "./nav-link"
@@ -16,7 +16,7 @@ function AppSidebar() {
   return (
     <aside className="sticky top-0 flex h-dvh w-62 shrink-0 flex-col bg-green-d px-4 pt-5.5 pb-4.5">
       <div className="flex items-center gap-2.75 px-2 pt-1 pb-5.5">
-        <AppIcon size={38} />
+        <AppIcon size={38} glow={false} />
         <div className="flex flex-col gap-0.75">
           <span className="font-heading text-[17px] leading-none font-bold tracking-[-0.02em] text-white">
             HairTech
@@ -27,9 +27,9 @@ function AppSidebar() {
         </div>
       </div>
 
-      <Suspense fallback={<SidebarSkeleton />}>
+      <SuspenseReveal fallback={<SidebarSkeleton />}>
         <SidebarContent />
-      </Suspense>
+      </SuspenseReveal>
     </aside>
   )
 }

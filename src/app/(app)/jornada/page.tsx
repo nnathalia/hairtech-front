@@ -1,7 +1,7 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { WorkScheduleSection, WorkScheduleSectionSkeleton } from "@/features/work-schedule"
+import { SuspenseReveal } from "@/shared/components/ui/suspense-reveal"
 
 import { PageHeader } from "../_components/page-header"
 
@@ -17,9 +17,9 @@ export default function WorkSchedulePage() {
         showSearch
       />
       <div className="flex flex-1 flex-col px-7.5 py-6.5">
-        <Suspense fallback={<WorkScheduleSectionSkeleton />}>
+        <SuspenseReveal fallback={<WorkScheduleSectionSkeleton />}>
           <WorkScheduleSection />
-        </Suspense>
+        </SuspenseReveal>
       </div>
     </div>
   )
