@@ -139,14 +139,16 @@ Verde é a cor de marca e de ação; dourado é usado com parcimônia para desta
 | Concluído | `#8A6D12` | `#F6ECC4` | `text-st-done` · `bg-st-done-bg` |
 | Em andamento | `#2563A8` | `#E3ECF6` | `text-st-progress` · `bg-st-progress-bg` |
 | Cancelado | `#B23A3A` | `#F6E4E2` | `text-st-cancel` · `bg-st-cancel-bg` (borda `#EBD3D1`) |
-| Agendado / Pendente | `#B8860B` | `#FBF3DD` | `text-st-pending` · `bg-st-pending-bg` |
-| Neutro / Não compareceu | `#6B7280` | `#F0F1F3` | `text-st-neutral` · `bg-st-neutral-bg` |
+| Pendente / Aviso | `#B8860B` | `#FBF3DD` | `text-st-pending` · `bg-st-pending-bg` |
+| Agendado / Neutro / Não compareceu | `#6B7280` | `#F0F1F3` | `text-st-neutral` · `bg-st-neutral-bg` |
 
 **Apoio:** sucesso/validado `#1F8A5B` sobre `#ECF7F1` (`text-success` · `bg-success-bg`), texto de avisos de sucesso `#14563A` (`text-success-ink`) · borda verde `#CFE2D7` (`border-green-border`) · texto sobre dourado `#3A2E06` (`text-gold-ink`) · dourado escuro `#B68C1C` (`bg-gold-d`, fim do gradiente do app icon).
 
 **Toasts (tela 26):** borda, ícone e progresso do erro `#C0392B` sobre `#FBEBE9`, trilho `#F3D5D1` (`border-error` · `text-error` · `bg-error-bg` · `bg-error-track`) · fundo do ícone de informação `#EAF2FB` (`bg-info-bg`) e trilho `#D5E5F6` (`bg-info-track`) · trilho de aviso `#F1E3B6` (`bg-warning-track`). Sucesso usa `success`/`success-bg` com trilho `st-confirm-bg`; aviso usa `st-pending`/`st-pending-bg`.
 
 **Painel de notificações (tela 27):** cabeçalho de grupo ("Hoje", "Ontem") `#FBFAF7` (`bg-group-bg`) · linha não lida `#FBFCFB` (`bg-unread-bg`).
+
+**Agenda (telas 22 a 24):** fundo do card confirmado `#EAF2EC` (`bg-event-confirm-bg`) · fundo do card concluído `#FBF4DD` (`bg-event-done-bg`). Os demais cards reaproveitam tokens: em andamento `bg-info-bg`, cancelado `bg-error-bg`, agendado e não compareceu `bg-st-neutral-bg`; a borda esquerda e o título usam a cor do status, e a linha do horário atual usa `st-cancel`.
 
 **Tabelas e modais:** divisor entre linhas `#EEEAE1` (`border-divider`) · fundo atrás de modais `#161E1B` (`bg-scrim/50`).
 

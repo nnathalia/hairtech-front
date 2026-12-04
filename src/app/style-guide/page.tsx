@@ -113,8 +113,8 @@ const STATUS_COLORS = [
   { name: "Concluído", hex: "#8A6D12", token: "--ht-st-done", className: "bg-st-done", dark: true },
   { name: "Cancelado / Erro", hex: "#B23A3A", token: "--ht-st-cancel", className: "bg-st-cancel", dark: true },
   { name: "Em andamento / Info", hex: "#2563A8", token: "--ht-st-progress", className: "bg-st-progress", dark: true },
-  { name: "Agendado / Pendente", hex: "#B8860B", token: "--ht-st-pending", className: "bg-st-pending", dark: true },
-  { name: "Neutro / Não compareceu", hex: "#6B7280", token: "--ht-st-neutral", className: "bg-st-neutral", dark: true },
+  { name: "Pendente / Aviso", hex: "#B8860B", token: "--ht-st-pending", className: "bg-st-pending", dark: true },
+  { name: "Agendado / Neutro / Não compareceu", hex: "#6B7280", token: "--ht-st-neutral", className: "bg-st-neutral", dark: true },
 ]
 
 const STATUS_TINTS = [
@@ -146,6 +146,8 @@ const FEEDBACK_COLORS = [
   { name: "Toast · trilho aviso", hex: "#F1E3B6", token: "--ht-warning-track", className: "bg-warning-track" },
   { name: "Lista · cabeçalho de grupo", hex: "#FBFAF7", token: "--ht-group-bg", className: "bg-group-bg" },
   { name: "Lista · item não lido", hex: "#FBFCFB", token: "--ht-unread-bg", className: "bg-unread-bg" },
+  { name: "Agenda · card confirmado", hex: "#EAF2EC", token: "--ht-event-confirm-bg", className: "bg-event-confirm-bg" },
+  { name: "Agenda · card concluído", hex: "#FBF4DD", token: "--ht-event-done-bg", className: "bg-event-done-bg" },
 ]
 
 const SIDEBAR_COLORS = [
