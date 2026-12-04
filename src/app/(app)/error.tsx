@@ -15,7 +15,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
     <ErrorScreen
       error={error}
       retry={retry}
-      title="Não foi possível carregar esta tela"
+      title="Não foi possível carregar esta página"
       description="Algo deu errado ao buscar os dados. Tente novamente; se o problema continuar, volte para a agenda."
       secondaryAction={
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
