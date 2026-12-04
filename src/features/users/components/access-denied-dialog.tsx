@@ -57,7 +57,7 @@ function AccessDeniedDialog({ page, article = "o", user }: AccessDeniedDialogPro
         </div>
 
         <AlertDialogFooter className="grid-cols-1">
-          <Link href="/agenda" className={cn(buttonVariants(), "bg-green-d hover:bg-green-d/90")}>
+          <Link href="/" className={cn(buttonVariants(), "bg-green-d hover:bg-green-d/90")}>
             <ArrowLeft aria-hidden />
             {backLabel}
           </Link>

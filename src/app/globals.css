@@ -74,6 +74,11 @@
   --ht-group-bg: #fbfaf7; /* faixa do cabeçalho de grupo ("Hoje", "Ontem") */
   --ht-unread-bg: #fbfcfb; /* linha de item ainda não lido */
 
+  /* Agenda (telas 22 a 24): fundo dos cards de atendimento. Em andamento usa
+     --ht-info-bg, cancelado --ht-error-bg e agendado --ht-st-neutral-bg. */
+  --ht-event-confirm-bg: #eaf2ec; /* card confirmado */
+  --ht-event-done-bg: #fbf4dd; /* card concluído */
+
   /* Painel de marca das telas de autenticação (gradiente + textos) */
   --ht-panel-from: #21443a;
   --ht-panel-to: #163027;
@@ -165,6 +170,8 @@
   --color-error-track: var(--ht-error-track);
   --color-group-bg: var(--ht-group-bg);
   --color-unread-bg: var(--ht-unread-bg);
+  --color-event-confirm-bg: var(--ht-event-confirm-bg);
+  --color-event-done-bg: var(--ht-event-done-bg);
   --color-panel-from: var(--ht-panel-from);
   --color-panel-to: var(--ht-panel-to);
   --color-panel-text: var(--ht-panel-text);

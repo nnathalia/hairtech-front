@@ -9,7 +9,7 @@ import {
 } from "./appointment-status-badge"
 
 const CASES: [AppointmentStatus, string, string][] = [
-  ["agendado", "Agendado", "text-st-pending"],
+  ["agendado", "Agendado", "text-st-neutral"],
   ["confirmado", "Confirmado", "text-st-confirm"],
   ["em_andamento", "Em andamento", "text-st-progress"],
   ["concluido", "Concluído", "text-st-done"],

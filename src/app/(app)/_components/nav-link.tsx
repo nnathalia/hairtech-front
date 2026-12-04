@@ -10,10 +10,10 @@ type NavLinkProps = {
   children: React.ReactNode
 }
 
-/** Item do menu lateral; destaca a rota atual (inclusive sub-rotas). */
+/** Item do menu lateral; destaca a rota atual (inclusive sub-rotas; a Agenda, em "/", só nela mesma). */
 function NavLink({ href, children }: NavLinkProps) {
   const pathname = usePathname()
-  const active = pathname === href || pathname.startsWith(`${href}/`)
+  const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`))
 
   return (
     <Link

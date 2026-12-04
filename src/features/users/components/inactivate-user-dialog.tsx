@@ -89,12 +89,11 @@ function InactivateUserDialog({
                 Cancelar
               </AlertDialogClose>
               {blocked ? (
-                // A agenda (seção 07) ainda será construída; o filtro já vai no link.
                 <Link
                   href={
                     user.professional
-                      ? `/agenda?${new URLSearchParams({ profissional: user.professional.id })}`
-                      : "/agenda"
+                      ? `/?${new URLSearchParams({ profissional: user.professional.id })}`
+                      : "/"
                   }
                   className={cn(buttonVariants(), primaryActionClassName)}
                 >

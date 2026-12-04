@@ -36,7 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Principal",
     items: [
-      { href: "/agenda", label: "Agenda", icon: CalendarDays, roles: ALL },
+      { href: "/", label: "Agenda", icon: CalendarDays, roles: ALL },
       { href: "/minha-jornada", label: "Minha Jornada", icon: Briefcase, roles: ["PROFESSIONAL"] },
     ],
   },

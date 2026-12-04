@@ -6,7 +6,7 @@ const STATUS_CONFIG: Record<
   AppointmentStatus,
   { label: string; tone: NonNullable<BadgeProps["tone"]> }
 > = {
-  agendado: { label: "Agendado", tone: "pending" },
+  agendado: { label: "Agendado", tone: "neutral" },
   confirmado: { label: "Confirmado", tone: "success" },
   em_andamento: { label: "Em andamento", tone: "info" },
   concluido: { label: "Concluído", tone: "done" },

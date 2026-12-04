@@ -4,4 +4,5 @@ export { CustomerDialogProvider, NewCustomerButton } from "./components/customer
 export { CustomerProfileSkeleton } from "./components/customer-profile"
 export { CustomerProfileSection, NewAppointmentLink } from "./components/customer-profile-section"
 export { CanManageCustomers, CustomersSection, CustomersSectionSkeleton } from "./components/customers-section"
+export { listCustomers } from "./services/customers-api"
 export type { Customer } from "./types/customer"
