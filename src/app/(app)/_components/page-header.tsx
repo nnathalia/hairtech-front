@@ -13,7 +13,7 @@ type PageHeaderProps = {
 /** Barra superior das telas do painel: título, busca global, ação e notificações. */
 function PageHeader({ title, description, showSearch = false, actions }: PageHeaderProps) {
   return (
-    <header className="sticky top-0 z-10 flex h-16.5 shrink-0 items-center gap-4 border-b border-border bg-surface px-7.5">
+    <header className="sticky top-0 z-40 flex h-16.5 shrink-0 items-center gap-4 border-b border-border bg-surface px-7.5">
       <div className="flex min-w-0 flex-col gap-px">
         <h1 className="truncate font-heading text-xl font-bold tracking-[-0.02em] text-ink">{title}</h1>
         {description && <p className="truncate text-[12.5px] text-subtle">{description}</p>}
