@@ -16,7 +16,7 @@ function AppSidebar() {
   return (
     <aside className="sticky top-0 flex h-dvh w-62 shrink-0 flex-col bg-green-d px-4 pt-5.5 pb-4.5">
       <div className="flex items-center gap-2.75 px-2 pt-1 pb-5.5">
-        <AppIcon size={38} />
+        <AppIcon size={38} glow={false} />
         <div className="flex flex-col gap-0.75">
           <span className="font-heading text-[17px] leading-none font-bold tracking-[-0.02em] text-white">
             HairTech
