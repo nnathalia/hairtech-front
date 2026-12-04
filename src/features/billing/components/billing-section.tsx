@@ -1,3 +1,4 @@
+import { io } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, getCurrentUser } from "@/features/auth"
@@ -23,6 +24,8 @@ async function BillingSection({ searchParams }: BillingSectionProps) {
   const [currentUser, params] = await Promise.all([getCurrentUser(), searchParams])
   if (currentUser.role !== "ADMIN") return <AccessDeniedDialog {...PAGE} user={currentUser} />
 
+  // A data de hoje muda a cada requisição: fica fora de qualquer prerender.
+  await io()
   const today = todayInTimeZone()
   const period = parseBillingPeriod(params, today)
   const billing = await loadBilling(period)

@@ -1,3 +1,4 @@
+import { io } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
 import type { NextRequest } from "next/server"
 
@@ -12,6 +13,8 @@ import { getBillingReport, parseBillingPeriod, todayInTimeZone } from "@/feature
  */
 export async function GET(request: NextRequest) {
   const params = Object.fromEntries(request.nextUrl.searchParams)
+  // A data de hoje muda a cada requisição: fica fora de qualquer prerender.
+  await io()
   const period = parseBillingPeriod(params, todayInTimeZone())
 
   try {
