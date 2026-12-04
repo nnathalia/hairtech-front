@@ -1,3 +1,5 @@
+import { normalizeCatalogName, validateCatalogName } from "@/shared/utils/catalog-name"
+
 import type {
   Specialty,
   SpecialtyFormErrors,
@@ -7,28 +9,16 @@ import type {
 
 /**
  * Regras do cadastro de especialidade, iguais às da API (hairtech-back:
- * create-specialty.dto, is-catalog-name). Validar aqui só adianta o aviso; a
- * API valida de novo, inclusive o nome repetido (409).
+ * create-specialty.dto). Validar aqui só adianta o aviso; a API valida de
+ * novo, inclusive o nome repetido (409).
  */
-export const NAME_MIN_LENGTH = 2
 export const NAME_MAX_LENGTH = 80
 export const DESCRIPTION_MAX_LENGTH = 255
 
-/** Letras, números, espaços e & / - + . , ( ) ’ — com ao menos uma letra. */
-const NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\p{N} '’.,&/()+-]+$/u
+export const normalizeName = normalizeCatalogName
 
-/** Como a API: acentos normalizados (NFC), sem espaços nas pontas nem repetidos. */
-export function normalizeName(name: string) {
-  return name.normalize("NFC").trim().replace(/\s+/g, " ")
-}
-
-export function validateName(rawName: string): string | undefined {
-  const name = normalizeName(rawName)
-  if (!name) return "Informe o nome da especialidade."
-  if (name.length < NAME_MIN_LENGTH) return `O nome deve ter pelo menos ${NAME_MIN_LENGTH} caracteres.`
-  if (name.length > NAME_MAX_LENGTH) return `O nome deve ter no máximo ${NAME_MAX_LENGTH} caracteres.`
-  if (!NAME_PATTERN.test(name)) return "Use letras, números, espaços e os símbolos & / - + . , ( )."
-  return undefined
+export function validateName(name: string): string | undefined {
+  return validateCatalogName(name, { maxLength: NAME_MAX_LENGTH, requiredMessage: "Informe o nome da especialidade." })
 }
 
 export function validateDescription(description: string): string | undefined {
