@@ -16,6 +16,8 @@ export const AGENDA_PARAMS = {
 } as const
 
 const VIEWS: readonly AgendaView[] = ["colunas", "linha", "semana"]
+/** Visão em que a agenda abre (página inicial sem `visao` na URL). */
+export const DEFAULT_AGENDA_VIEW: AgendaView = "linha"
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -24,7 +26,7 @@ function first(value: string | string[] | undefined) {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? ""
 }
 
-/** Lê os filtros da URL; valores inválidos voltam ao padrão (hoje, colunas, todos). */
+/** Lê os filtros da URL; valores inválidos voltam ao padrão (hoje, linha do tempo, todos). */
 export function parseAgendaFilters(params: SearchParams, today: string): AgendaFilters {
   const date = first(params[AGENDA_PARAMS.date])
   const view = first(params[AGENDA_PARAMS.view]) as AgendaView
@@ -32,7 +34,7 @@ export function parseAgendaFilters(params: SearchParams, today: string): AgendaF
 
   return {
     date: isCalendarDate(date) ? date : today,
-    view: VIEWS.includes(view) ? view : "colunas",
+    view: VIEWS.includes(view) ? view : DEFAULT_AGENDA_VIEW,
     professionalId: UUID_PATTERN.test(professionalId) ? professionalId.toLowerCase() : "ALL",
   }
 }
@@ -64,7 +66,7 @@ export function agendaHref(filters: AgendaFilters, today: string, changes: Parti
   const query = new URLSearchParams()
 
   if (next.date !== today) query.set(AGENDA_PARAMS.date, next.date)
-  if (next.view !== "colunas") query.set(AGENDA_PARAMS.view, next.view)
+  if (next.view !== DEFAULT_AGENDA_VIEW) query.set(AGENDA_PARAMS.view, next.view)
   if (next.professionalId !== "ALL") query.set(AGENDA_PARAMS.professionalId, next.professionalId)
 
   const search = query.toString()

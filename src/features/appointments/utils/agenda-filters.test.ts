@@ -6,8 +6,8 @@ const TODAY = "2026-06-12"
 const PROFESSIONAL = "d5a1c9e2-7b3f-4c8d-9e6a-2f4b8c1d3e5a"
 
 describe("filtros da agenda na URL", () => {
-  it("sem parâmetros, abre hoje em colunas com todos os profissionais", () => {
-    expect(parseAgendaFilters({}, TODAY)).toEqual({ date: TODAY, view: "colunas", professionalId: "ALL" })
+  it("sem parâmetros, abre hoje na linha do tempo com todos os profissionais", () => {
+    expect(parseAgendaFilters({}, TODAY)).toEqual({ date: TODAY, view: "linha", professionalId: "ALL" })
   })
 
   it("lê dia, visão e profissional", () => {
@@ -19,7 +19,7 @@ describe("filtros da agenda na URL", () => {
   it("ignora valores inválidos", () => {
     expect(parseAgendaFilters({ dia: "2026-02-30", visao: "mes", profissional: "123" }, TODAY)).toEqual({
       date: TODAY,
-      view: "colunas",
+      view: "linha",
       professionalId: "ALL",
     })
   })
@@ -32,7 +32,7 @@ describe("filtros da agenda na URL", () => {
   it("monta o endereço só com o que difere do padrão", () => {
     const filters = parseAgendaFilters({}, TODAY)
     expect(agendaHref(filters, TODAY)).toBe("/")
-    expect(agendaHref(filters, TODAY, { view: "linha", date: "2026-06-13" })).toBe("/?dia=2026-06-13&visao=linha")
+    expect(agendaHref(filters, TODAY, { view: "colunas", date: "2026-06-13" })).toBe("/?dia=2026-06-13&visao=colunas")
     expect(agendaHref(filters, TODAY, { professionalId: PROFESSIONAL })).toBe(`/?profissional=${PROFESSIONAL}`)
   })
 
