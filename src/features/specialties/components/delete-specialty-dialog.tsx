@@ -1,0 +1,103 @@
+"use client"
+
+import { CircleAlert, Info, LoaderCircle, Trash2 } from "lucide-react"
+
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogIcon,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog"
+import { Button } from "@/shared/components/ui/button"
+
+import type { DeletionBlocker, SpecialtyRow } from "../types/specialty"
+import { blockersInstruction, blockersSubject, describeBlocker } from "../utils/deletion-blockers"
+import { pluralize } from "../utils/search-specialties"
+import { SpecialtyIcon } from "./specialty-icon"
+
+type DeleteSpecialtyDialogProps = {
+  open: boolean
+  /** Especialidade em foco; mantida após fechar para a animação de saída. */
+  specialty: SpecialtyRow | null
+  /** Preenchido quando a API recusou por vínculos (tela 10b). */
+  blockers: DeletionBlocker[] | null
+  pending: boolean
+  onConfirm: () => void
+  onClose: () => void
+}
+
+/** Confirmação de exclusão e tela 10b (bloqueada por vínculos) — RF12. */
+function DeleteSpecialtyDialog({ open, specialty, blockers, pending, onConfirm, onClose }: DeleteSpecialtyDialogProps) {
+  const blocked = blockers !== null
+
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(open) => {
+        if (!open && !pending) onClose()
+      }}
+    >
+      <AlertDialogContent>
+        {specialty && (
+          <>
+            <AlertDialogIcon tone={blocked ? "warning" : "danger"}>
+              {blocked ? <CircleAlert /> : <Trash2 />}
+            </AlertDialogIcon>
+
+            <AlertDialogTitle>{blocked ? "Não é possível excluir" : "Excluir esta especialidade?"}</AlertDialogTitle>
+
+            <AlertDialogDescription>
+              {blocked
+                ? `A especialidade ${specialty.name} não pode ser removida enquanto houver ${blockersSubject(blockers)} a ela.`
+                : "A especialidade é apagada de vez e não pode ser recuperada. Só especialidades sem serviços nem profissionais vinculados podem ser excluídas."}
+            </AlertDialogDescription>
+
+            <div className="mt-4.5 flex w-full items-center gap-3 rounded-lg border border-border bg-canvas px-3.75 py-3.25 text-left">
+              <SpecialtyIcon />
+              <span className="flex min-w-0 flex-col gap-px">
+                <span className="truncate text-[13.5px] font-semibold text-ink">{specialty.name}</span>
+                <span className="text-[12.5px] text-subtle">
+                  {blocked && blockers.length > 0
+                    ? blockers.map(describeBlocker).join(" · ")
+                    : pluralize(specialty.professionals.length, "profissional vinculado", "profissionais vinculados")}
+                </span>
+              </span>
+            </div>
+
+            {blocked && (
+              <p className="mt-3 flex w-full items-start gap-2.5 rounded-lg border border-gold-l bg-st-pending-bg px-3.5 py-3 text-left text-xs leading-[1.45] text-st-done">
+                <Info aria-hidden className="mt-px size-4 shrink-0" />
+                <span>{blockersInstruction(blockers)}</span>
+              </p>
+            )}
+
+            {blocked ? (
+              <AlertDialogFooter className="grid-cols-1">
+                <AlertDialogClose render={<Button variant="outline" />}>Entendi</AlertDialogClose>
+              </AlertDialogFooter>
+            ) : (
+              <AlertDialogFooter>
+                <AlertDialogClose disabled={pending} render={<Button variant="outline" />}>
+                  Cancelar
+                </AlertDialogClose>
+                <Button
+                  onClick={onConfirm}
+                  disabled={pending}
+                  className="bg-st-cancel text-white hover:bg-st-cancel/90"
+                >
+                  {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  Sim, excluir
+                </Button>
+              </AlertDialogFooter>
+            )}
+          </>
+        )}
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+export { DeleteSpecialtyDialog }

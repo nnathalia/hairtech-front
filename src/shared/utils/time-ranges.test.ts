@@ -69,6 +69,13 @@ describe("validateRanges", () => {
     expect(validateRanges([morning, { startTime: "12:00", endTime: "14:00" }])).toBeNull()
   })
 
+  it("aceita a lista vazia com allowEmpty (dia da jornada volta ao turno padrão)", () => {
+    expect(validateRanges([], { allowEmpty: true })).toBeNull()
+    expect(validateRanges([morning, { startTime: "11:00", endTime: "14:00" }], { allowEmpty: true })).toBe(
+      "As faixas 09:00 – 12:00 e 11:00 – 14:00 se sobrepõem."
+    )
+  })
+
   it("exige ao menos uma faixa e no máximo dez", () => {
     expect(validateRanges([])).toBe("Adicione ao menos uma faixa de horário.")
     const eleven = Array.from({ length: 11 }, (_, hour) => ({

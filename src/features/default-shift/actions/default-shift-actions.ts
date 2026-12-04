@@ -4,23 +4,19 @@ import { refresh } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, toUserMessage } from "@/features/auth"
+import {
+  isTimeRangeList,
+  parseConflictAppointments,
+  sortRanges,
+  validateRanges,
+  type TimeRange,
+} from "@/shared/utils/time-ranges"
 
 import { setDefaultShift } from "../services/default-shift-api"
-import type { SaveDefaultShiftResult, TimeRange } from "../types/default-shift"
-import { parseConflictAppointments, sortRanges, validateRanges } from "../utils/time-ranges"
+import type { SaveDefaultShiftResult } from "../types/default-shift"
 
 const INVALID_REQUEST = "Não foi possível ler as faixas. Recarregue a página e tente de novo."
 const FORBIDDEN = "Só o Administrador pode alterar o turno padrão."
-
-function isTimeRangeList(value: unknown): value is TimeRange[] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (item) =>
-        !!item && typeof item === "object" && typeof item.startTime === "string" && typeof item.endTime === "string"
-    )
-  )
-}
 
 /**
  * RF18 — Tela 28b · Salva as faixas do turno padrão. Os dados vêm do

@@ -1,4 +1,26 @@
-import type { ShiftConflictAppointment, TimeRange } from "../types/default-shift"
+/**
+ * Faixas de horário ("HH:MM", 24 horas) do turno padrão (RF18) e da jornada
+ * de cada profissional (RF17): as regras são as mesmas da API nos dois casos.
+ */
+
+/** Faixa de horário, "HH:MM" (24 horas). */
+export type TimeRange = { startTime: string; endTime: string }
+
+/**
+ * Agendamento futuro que ficaria fora das novas faixas: corpo do 409 de
+ * `PUT /default-shift` e de `PUT /professionals/me/work-schedule/:dia`.
+ */
+export type ScheduleConflictAppointment = {
+  id: string
+  /** AAAA-MM-DD */
+  date: string
+  /** HH:MM */
+  startTime: string
+  status: "SCHEDULED" | "CONFIRMED"
+  customer: { name: string }
+  service: { name: string }
+  professional: { name: string }
+}
 
 /** Mesmo limite da API (`MAX_TIME_RANGES`). */
 export const MAX_TIME_RANGES = 10
@@ -39,10 +61,14 @@ export function validateRange({ startTime, endTime }: TimeRange): string | null 
 /**
  * Confere a lista inteira com as regras da API: de 1 a 10 faixas, cada uma
  * válida e sem sobreposição (uma pode começar quando a anterior termina).
- * Devolve a mensagem do primeiro problema, ou `null`.
+ * Com `allowEmpty`, a lista vazia também vale (o dia da jornada volta ao
+ * turno padrão). Devolve a mensagem do primeiro problema, ou `null`.
  */
-export function validateRanges(ranges: readonly TimeRange[]): string | null {
-  if (ranges.length === 0) return "Adicione ao menos uma faixa de horário."
+export function validateRanges(
+  ranges: readonly TimeRange[],
+  { allowEmpty = false }: { allowEmpty?: boolean } = {}
+): string | null {
+  if (ranges.length === 0) return allowEmpty ? null : "Adicione ao menos uma faixa de horário."
   if (ranges.length > MAX_TIME_RANGES) return `Use no máximo ${MAX_TIME_RANGES} faixas de horário.`
 
   for (const range of ranges) {
@@ -61,18 +87,29 @@ export function validateRanges(ranges: readonly TimeRange[]): string | null {
   return null
 }
 
+/** Checagem de formato de faixas recebidas por uma Server Action (vêm do navegador). */
+export function isTimeRangeList(value: unknown): value is TimeRange[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        !!item && typeof item === "object" && typeof item.startTime === "string" && typeof item.endTime === "string"
+    )
+  )
+}
+
 /** Lê com segurança a lista de agendamentos do corpo de um 409. */
-export function parseConflictAppointments(body: unknown): ShiftConflictAppointment[] {
+export function parseConflictAppointments(body: unknown): ScheduleConflictAppointment[] {
   if (!body || typeof body !== "object" || !("appointments" in body)) return []
   const { appointments } = body as { appointments: unknown }
   if (!Array.isArray(appointments)) return []
   return appointments.filter(
-    (item): item is ShiftConflictAppointment =>
+    (item): item is ScheduleConflictAppointment =>
       !!item &&
       typeof item === "object" &&
-      typeof (item as ShiftConflictAppointment).id === "string" &&
-      typeof (item as ShiftConflictAppointment).date === "string" &&
-      typeof (item as ShiftConflictAppointment).startTime === "string"
+      typeof (item as ScheduleConflictAppointment).id === "string" &&
+      typeof (item as ScheduleConflictAppointment).date === "string" &&
+      typeof (item as ScheduleConflictAppointment).startTime === "string"
   )
 }
 
