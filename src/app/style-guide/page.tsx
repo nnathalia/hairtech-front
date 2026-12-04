@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import {
+  ArrowLeft,
   Award,
   Ban,
   Bell,
@@ -12,6 +13,7 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  Compass,
   Contact,
   Download,
   FileText,
@@ -24,6 +26,7 @@ import {
   Pencil,
   Phone,
   Plus,
+  RotateCw,
   Scissors,
   Search,
   Send,
@@ -42,6 +45,7 @@ import {
 import { APPOINTMENT_STATUSES, AppointmentStatusBadge } from "@/features/appointments"
 import { AppIcon, Logo, LogoSymbol } from "@/shared/components/brand/logo"
 import { StatCard } from "@/shared/components/stat-card"
+import { LoadingScreen, StatusScreen } from "@/shared/components/status-screen"
 import { Avatar } from "@/shared/components/ui/avatar"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
@@ -87,6 +91,7 @@ const NAV = [
   { id: "badges", label: "Badges & Avatares" },
   { id: "formularios", label: "Campos de formulário" },
   { id: "cards", label: "Cards, tabelas & feedback" },
+  { id: "estados", label: "Estados de tela" },
 ]
 
 const BRAND_COLORS = [
@@ -708,6 +713,55 @@ export default function StyleGuidePage() {
             <Subsection title="Toasts">
               <ToastDemo />
             </Subsection>
+          </Section>
+
+          {/* 09 · Estados de tela */}
+          <Section
+            id="estados"
+            number="09"
+            title="Estados de tela"
+            description="Carregamento, página não encontrada e erro (loading, not-found e error do Next). Tile com ícone no tom do estado, título, descrição curta e um único botão primário. Fora do painel, a marca aparece no topo."
+          >
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Subsection title="Carregamento">
+                <Card className="min-h-80 py-0">
+                  <LoadingScreen size="section" />
+                </Card>
+              </Subsection>
+              <Subsection title="Não encontrado · 404">
+                <Card className="min-h-80 py-0">
+                  <StatusScreen
+                    headingLevel="h2"
+                    icon={<Compass />}
+                    eyebrow="Erro 404"
+                    title="Página não encontrada"
+                    description="O endereço pode estar incorreto, ou a página foi removida."
+                    actions={
+                      <Button>
+                        <ArrowLeft /> Voltar para o início
+                      </Button>
+                    }
+                  />
+                </Card>
+              </Subsection>
+              <Subsection title="Erro">
+                <Card className="min-h-80 py-0">
+                  <StatusScreen
+                    headingLevel="h2"
+                    tone="danger"
+                    icon={<TriangleAlert />}
+                    title="Não foi possível carregar esta tela"
+                    description="Algo deu errado ao buscar os dados. Tente novamente."
+                    actions={
+                      <Button>
+                        <RotateCw /> Tentar novamente
+                      </Button>
+                    }
+                    footnote="Código do erro: 4029381"
+                  />
+                </Card>
+              </Subsection>
+            </div>
           </Section>
 
           <footer className="flex items-center justify-between border-t border-border pt-6 pb-4 ht-sub">
