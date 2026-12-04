@@ -6,6 +6,11 @@ export {
   AppointmentStatusBadge,
   getAppointmentStatusLabel,
 } from "./components/appointment-status-badge"
+export { listAppointments } from "./services/appointments-api"
+export { STATUS_FROM_API, type Appointment } from "./types/appointment"
+export { addDays, formatShortDate, todayInTimeZone } from "./utils/agenda-date"
+export { appointmentHref } from "./utils/agenda-filters"
+export { formatPhone } from "./utils/format"
 export {
   APPOINTMENT_STATUSES,
   FINAL_APPOINTMENT_STATUSES,
