@@ -340,3 +340,53 @@
     @apply bg-background text-foreground ht-body;
   }
 }
+
+/*
+ * Transição entre telas (src/app/(app)/template.tsx), com a View Transitions API.
+ * A tela antiga sai rápido para não disputar atenção; a nova entra com calma,
+ * depois que a antiga saiu. O menu lateral fica fora e não se mexe.
+ */
+:root {
+  --page-exit-duration: 120ms;
+  --page-enter-duration: 280ms;
+  --page-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.page-exit) {
+  animation: var(--page-exit-duration) ease-in both page-fade-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: var(--page-enter-duration) var(--page-ease-out) var(--page-exit-duration) both page-fade-in;
+}
+
+/* Cliques durante a animação vão para a tela nova, em vez de se perderem na camada da transição. */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
