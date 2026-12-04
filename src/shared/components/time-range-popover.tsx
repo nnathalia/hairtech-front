@@ -7,8 +7,7 @@ import { Button } from "@/shared/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field"
 import { Input } from "@/shared/components/ui/input"
 
-import type { TimeRange } from "../types/default-shift"
-import { validateRange } from "../utils/time-ranges"
+import { validateRange, type TimeRange } from "@/shared/utils/time-ranges"
 
 type TimeRangePopoverProps = {
   /** Elemento que abre o popover (renderizado como `Popover.Trigger`). */
