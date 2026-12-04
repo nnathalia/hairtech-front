@@ -1,3 +1,4 @@
+import { io } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, getCurrentUser, type CurrentUser } from "@/features/auth"
@@ -47,6 +48,8 @@ function toAgendaProfessional(professional: Professional): AgendaProfessional {
  */
 async function AgendaSection({ searchParams }: AgendaSectionProps) {
   const [currentUser, params] = await Promise.all([getCurrentUser(), searchParams])
+  // A hora atual muda a cada requisição: fica fora de qualquer prerender.
+  await io()
   const now = new Date()
   const today = todayInTimeZone(now)
   const filters = parseAgendaFilters(params, today)
