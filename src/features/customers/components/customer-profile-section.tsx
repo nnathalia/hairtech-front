@@ -36,16 +36,13 @@ async function loadCustomer(id: string) {
   }
 }
 
-/**
- * "Novo agendamento" no cabeçalho do perfil, já com o cliente. A agenda
- * (seção 07) ainda será construída; o filtro já vai no link.
- */
+/** "Novo agendamento" no cabeçalho do perfil: abre a agenda com o modal já no cliente. */
 async function NewAppointmentLink({ params }: CustomerParams) {
   const [{ id }, currentUser] = await Promise.all([params, getCurrentUser()])
   if (!canManageCustomers(currentUser.role)) return null
 
   return (
-    <Link href={`/agenda?${new URLSearchParams({ cliente: id })}`} className={buttonVariants()}>
+    <Link href={`/?${new URLSearchParams({ cliente: id })}`} className={buttonVariants()}>
       <CalendarPlus aria-hidden />
       Novo agendamento
     </Link>
