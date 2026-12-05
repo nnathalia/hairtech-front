@@ -79,7 +79,7 @@ function WeeklyChart({ period, weeks }: WeeklyChartProps) {
                   )}
                   <span
                     className={cn(
-                      "absolute bottom-0 left-1/2 w-full max-w-14 -translate-x-1/2 rounded-t-lg transition-[height]",
+                      "absolute bottom-0 left-1/2 w-full max-w-20 -translate-x-1/2 rounded-t-lg transition-[height]",
                       week.best ? "bg-gold" : "bg-green"
                     )}
                     style={{ height: `${height}%` }}
