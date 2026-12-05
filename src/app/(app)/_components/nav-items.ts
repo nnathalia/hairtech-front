@@ -21,6 +21,12 @@ export type NavItem = {
   icon: LucideIcon
   /** Perfis que veem o item (tela 07 · Matriz de permissões). */
   roles: UserRole[]
+  /**
+   * Pré-carrega também o conteúdo que depende da URL (`searchParams`), não só
+   * o App Shell. Custa uma chamada ao servidor por link: use só em telas que
+   * leem a URL e têm os dados em cache, como a Agenda.
+   */
+  prefetchContent?: boolean
 }
 
 export type NavGroup = { label: string; items: NavItem[] }
@@ -36,7 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Principal",
     items: [
-      { href: "/", label: "Agenda", icon: CalendarDays, roles: ALL },
+      { href: "/", label: "Agenda", icon: CalendarDays, roles: ALL, prefetchContent: true },
       { href: "/minha-jornada", label: "Minha Jornada", icon: Briefcase, roles: ["PROFESSIONAL"] },
     ],
   },

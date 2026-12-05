@@ -46,9 +46,9 @@ async function SidebarContent() {
               {group.label}
             </span>
             <ul className="flex flex-col gap-1.5">
-              {group.items.map(({ href, label, icon: Icon }) => (
+              {group.items.map(({ href, label, icon: Icon, prefetchContent }) => (
                 <li key={href}>
-                  <NavLink href={href}>
+                  <NavLink href={href} prefetchContent={prefetchContent}>
                     <Icon aria-hidden />
                     {label}
                   </NavLink>
