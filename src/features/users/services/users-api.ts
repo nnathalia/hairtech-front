@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch, type UserRole } from "@/features/auth"
+import { apiFetch, apiFetchCached, type UserRole } from "@/features/auth"
 
 import type { FutureAppointmentsSummary, User, UserSpecialty, WeekDay } from "../types/user"
 import {
@@ -26,7 +26,7 @@ const USERS_PAGE_SIZE = 100
  */
 export async function listUsers(): Promise<User[]> {
   const fetchPage = (page: number) =>
-    apiFetch<UserListResponse>(`users?${new URLSearchParams({ page: String(page), limit: String(USERS_PAGE_SIZE) })}`)
+    apiFetchCached<UserListResponse>(`users?${new URLSearchParams({ page: String(page), limit: String(USERS_PAGE_SIZE) })}`)
 
   const first = await fetchPage(1)
   if (first.meta.totalPages <= 1) return first.data
@@ -63,7 +63,7 @@ export function updateUser(id: string, input: UserUpdatePayload) {
 
 /** Especialidades para o cadastro de profissionais (ordem alfabética). */
 export async function listSpecialties(): Promise<UserSpecialty[]> {
-  const { data } = await apiFetch<{ data: UserSpecialty[] }>("specialties?limit=100")
+  const { data } = await apiFetchCached<{ data: UserSpecialty[] }>("specialties?limit=100")
   return data.map(({ id, name }) => ({ id, name }))
 }
 

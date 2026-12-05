@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { Category } from "../types/service"
 import type { CategoryCreatePayload, CategoryUpdatePayload } from "../utils/category-form"
@@ -8,7 +8,7 @@ import { fetchAllPages, type Page } from "./paginate"
 
 /** RF14 — Todas as categorias, em ordem alfabética. */
 export function listCategories(): Promise<Category[]> {
-  return fetchAllPages((query) => apiFetch<Page<Category>>(`categories?${query}`))
+  return fetchAllPages((query) => apiFetchCached<Page<Category>>(`categories?${query}`))
 }
 
 /** RF14 — Cadastra a categoria (apenas Administrador); 409 se o nome já existe. */

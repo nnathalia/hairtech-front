@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { Specialty } from "../types/specialty"
 import type { SpecialtyCreatePayload, SpecialtyUpdatePayload } from "../utils/specialty-form"
@@ -19,7 +19,7 @@ const PAGE_SIZE = 100
  */
 export async function listSpecialties(): Promise<Specialty[]> {
   const fetchPage = (page: number) =>
-    apiFetch<SpecialtyPage>(`specialties?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })}`)
+    apiFetchCached<SpecialtyPage>(`specialties?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })}`)
 
   const first = await fetchPage(1)
   if (first.meta.totalPages <= 1) return first.data

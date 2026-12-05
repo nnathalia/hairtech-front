@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { Customer, CustomerHistory, CustomerHistoryItem } from "../types/customer"
 import type { CustomerCreatePayload, CustomerUpdatePayload } from "../utils/customer-form"
@@ -14,7 +14,7 @@ const PAGE_SIZE = 100
 /** Busca a primeira página e, se houver mais, as demais em paralelo. */
 async function fetchAllPages<P extends Page<unknown>>(path: string): Promise<{ first: P; items: P["data"] }> {
   const fetchPage = (page: number) =>
-    apiFetch<P>(`${path}?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })}`)
+    apiFetchCached<P>(`${path}?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })}`)
 
   const first = await fetchPage(1)
   if (first.meta.totalPages <= 1) return { first, items: first.data }
@@ -37,7 +37,7 @@ export async function listCustomers(): Promise<Customer[]> {
 
 /** Dados de um cliente; a API responde 404 para quem o profissional não atendeu. */
 export function getCustomer(id: string) {
-  return apiFetch<Customer>(`customers/${encodeURIComponent(id)}`)
+  return apiFetchCached<Customer>(`customers/${encodeURIComponent(id)}`)
 }
 
 type HistoryPage = Page<CustomerHistoryItem> & { summary: CustomerHistory["summary"] }

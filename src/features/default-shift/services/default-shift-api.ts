@@ -1,12 +1,12 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { DefaultShift, TimeRange } from "../types/default-shift"
 
 /** RF18 — Faixas do turno padrão (apenas Administrador). Vazia enquanto não configurado. */
 export function getDefaultShift() {
-  return apiFetch<DefaultShift>("default-shift")
+  return apiFetchCached<DefaultShift>("default-shift")
 }
 
 /**

@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetchCached } from "@/features/auth"
 
 import type { Professional } from "../types/professional"
 
@@ -9,5 +9,5 @@ import type { Professional } from "../types/professional"
  * (Administrador e Recepcionista). A API devolve todos de uma vez.
  */
 export function listProfessionals() {
-  return apiFetch<Professional[]>("professionals")
+  return apiFetchCached<Professional[]>("professionals")
 }
