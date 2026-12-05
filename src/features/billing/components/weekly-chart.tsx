@@ -26,7 +26,7 @@ function WeeklyChart({ period, weeks }: WeeklyChartProps) {
   const axisStep = Math.ceil(weeks.length / MAX_AXIS_LABELS)
 
   return (
-    <Card className="gap-0 px-5.5 pt-5 pb-4.5">
+    <Card className="gap-0 px-5.5 pt-5 pb-4.5 xl:min-h-80">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="ht-h3 text-ink">Faturamento por semana</h2>
@@ -40,11 +40,18 @@ function WeeklyChart({ period, weeks }: WeeklyChartProps) {
         )}
       </div>
 
-      <div className="relative mt-4">
+      {/* No desktop, o gráfico cresce até a altura do card "Por serviço". */}
+      <div className="relative mt-4 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
         {max === 0 && (
           <p className="absolute inset-x-0 top-1/3 text-center ht-sub">Nenhum atendimento concluído no período.</p>
         )}
-        <ol aria-label="Faturamento por semana" className={cn("flex h-73 items-stretch", weeks.length > MAX_VALUE_LABELS ? "gap-1.5" : "gap-4")}>
+        <ol
+          aria-label="Faturamento por semana"
+          className={cn(
+            "flex h-73 items-stretch xl:h-auto xl:min-h-0 xl:flex-1",
+            weeks.length > MAX_VALUE_LABELS ? "gap-1.5" : "gap-4"
+          )}
+        >
           {weeks.map((week, index) => {
             const height = max === 0 ? 0 : Math.max((week.total / max) * MAX_BAR_HEIGHT, week.total > 0 ? 1.5 : 0)
             const range = `${formatDay(week.dateFrom)} a ${formatDay(week.dateTo)}`

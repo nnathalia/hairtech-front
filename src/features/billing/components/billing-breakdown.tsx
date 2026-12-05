@@ -32,8 +32,9 @@ function BillingBreakdown({ billing }: { billing: Billing }) {
   const titleId = React.useId()
 
   return (
-    <Card className="gap-0 py-0">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+    // No desktop, cabe na altura da tela (com um mínimo) e só a lista rola.
+    <Card className="gap-0 py-0 xl:max-h-full xl:min-h-80">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
         <h2 id={titleId} className="ht-h3 text-ink">
           {GROUPINGS[grouping].title}
         </h2>
@@ -50,7 +51,12 @@ function BillingBreakdown({ billing }: { billing: Billing }) {
       {groups.length === 0 ? (
         <p className="px-5 py-10 text-center ht-sub">Nenhum atendimento concluído no período.</p>
       ) : (
-        <ol aria-labelledby={titleId} className={cn("flex max-h-130 flex-col gap-4.5 px-5 py-4", SCROLL_AREA_CLASS)}>
+        <ol aria-labelledby={titleId} className={cn(
+            // `relative`: prende os textos `sr-only` dos itens na área que rola (sem isso, alongam a página).
+            "relative flex max-h-130 flex-col gap-4.5 px-5 py-4 xl:max-h-none xl:min-h-0 xl:flex-1",
+            SCROLL_AREA_CLASS
+          )}
+        >
           {groups.map((group) => (
             <li
               key={group.id}
@@ -81,7 +87,7 @@ function BillingBreakdown({ billing }: { billing: Billing }) {
         </ol>
       )}
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-4">
         <span className="text-[13px] text-subtle">Total do período</span>
         <span className="font-heading text-xl font-extrabold tracking-[-0.02em] text-green tabular-nums">
           {formatMoney(billing.summary.total)}

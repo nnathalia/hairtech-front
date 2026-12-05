@@ -28,15 +28,16 @@ function BillingDashboard({ billing, today }: BillingDashboardProps) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 xl:min-h-0 xl:flex-1">
       <BillingPeriodBar period={billing.period} today={today} onPeriodChange={changePeriod} />
 
       <div
         aria-busy={navigating}
-        className={cn("flex flex-col gap-5 transition-opacity", navigating && "opacity-60")}
+        className={cn("flex flex-col gap-5 transition-opacity xl:min-h-0 xl:flex-1", navigating && "opacity-60")}
       >
         <BillingStats billing={billing} />
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_--spacing(109)]">
+        {/* No desktop, a linha ocupa o resto da tela e os dois cards têm a altura dela. */}
+        <div className="grid items-start gap-5 xl:min-h-0 xl:items-stretch xl:flex-1 xl:grid-cols-[minmax(0,1fr)_--spacing(109)] xl:grid-rows-[minmax(0,1fr)]">
           <WeeklyChart period={billing.period} weeks={billing.weeks} />
           <BillingBreakdown billing={billing} />
         </div>
