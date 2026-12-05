@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
+
 import type {
   Customer,
   CustomerFormErrors,
@@ -26,7 +28,7 @@ export function normalizeName(name: string) {
 
 /** Hoje (AAAA-MM-DD) no fuso do estabelecimento. */
 export function todayInEstablishment() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date())
 }
 
 export function validateName(rawName: string): string | undefined {

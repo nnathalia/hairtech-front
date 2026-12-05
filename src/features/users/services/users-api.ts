@@ -1,6 +1,7 @@
 import "server-only"
 
 import { apiFetch, apiFetchCached, type UserRole } from "@/features/auth"
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
 
 import type { FutureAppointmentsSummary, User, UserSpecialty, WeekDay } from "../types/user"
 import {
@@ -83,11 +84,6 @@ export function resendFirstAccessLink(id: string) {
   return apiFetch<void>(`users/${encodeURIComponent(id)}/first-access-link`, { method: "POST" })
 }
 
-/** Fuso do estabelecimento: o mesmo `APP_TIME_ZONE` da API (padrão: São Paulo). */
-function establishmentTimeZone() {
-  return process.env.APP_TIME_ZONE || "America/Sao_Paulo"
-}
-
 /**
  * Explica o bloqueio da tela 04c. O total vem da própria API (mensagem do
  * 409, `apiTotal`); aqui buscamos só o próximo atendimento. A lista da API
@@ -98,7 +94,7 @@ export async function getFutureAppointments(
   professionalId: string,
   apiTotal: number | null
 ): Promise<FutureAppointmentsSummary> {
-  const now = nowInTimeZone(establishmentTimeZone())
+  const now = nowInTimeZone(APP_TIME_ZONE)
   const query = new URLSearchParams({
     professionalId,
     dateFrom: addDays(now.date, -1),

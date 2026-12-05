@@ -1,4 +1,5 @@
 import type { UserRole } from "@/features/auth"
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
 
 import type { AuditFilters } from "../types/audit-log"
 
@@ -20,8 +21,8 @@ export const AUDIT_PARAMS = {
 /** Registros por página (a API aceita até 100). */
 export const AUDIT_PAGE_SIZE = 50
 
-/** Fuso do estabelecimento, o mesmo padrão da API (`APP_TIME_ZONE`). */
-export const AUDIT_TIME_ZONE = "America/Sao_Paulo"
+/** Fuso do estabelecimento (`NEXT_PUBLIC_APP_TIME_ZONE`, o mesmo da API). */
+export const AUDIT_TIME_ZONE = APP_TIME_ZONE
 
 const ROLES: readonly UserRole[] = ["ADMIN", "RECEPTIONIST", "PROFESSIONAL"]
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
