@@ -148,36 +148,10 @@ async function loadAgenda(currentUser: CurrentUser, filters: AgendaFilters) {
   }
 }
 
-/** Placeholder enquanto a agenda carrega. */
-function AgendaSectionSkeleton() {
-  return (
-    <div aria-hidden className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <span className="size-8.5 animate-pulse rounded-lg bg-muted" />
-        <span className="size-8.5 animate-pulse rounded-lg bg-muted" />
-        <span className="h-9 w-56 animate-pulse rounded bg-muted" />
-        <span className="ml-auto h-9 w-40 animate-pulse rounded-full bg-muted" />
-        <span className="h-9 w-48 animate-pulse rounded-sm bg-muted" />
-        <span className="h-9 w-32 animate-pulse rounded-sm bg-muted" />
-      </div>
-      <div className="flex min-h-0 flex-1 rounded-lg border border-border bg-surface shadow-sm">
-        <div className="w-14 shrink-0" />
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex flex-1 flex-col gap-3 border-l border-border p-3.5">
-            <span className="h-8 w-36 animate-pulse rounded bg-muted" />
-            <span className="h-16 animate-pulse rounded-sm bg-muted" />
-            <span className="h-24 animate-pulse rounded-sm bg-muted" />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /** Mostra o conteúdo só para quem agenda (Administrador e Recepcionista). */
 async function CanScheduleAppointments({ children }: { children: React.ReactNode }) {
   const currentUser = await getCurrentUser()
   return canManageAppointments(currentUser.role) ? children : null
 }
 
-export { AgendaSection, AgendaSectionSkeleton, CanScheduleAppointments }
+export { AgendaSection, CanScheduleAppointments }

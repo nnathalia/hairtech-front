@@ -1,6 +1,7 @@
 // API pública da feature de agendamentos (RF19 a RF24).
 // Outras partes da aplicação devem importar apenas daqui.
-export { AgendaSection, AgendaSectionSkeleton, CanScheduleAppointments } from "./components/agenda-section"
+export { AgendaSection, CanScheduleAppointments } from "./components/agenda-section"
+export { AgendaSectionSkeleton } from "./components/agenda-skeleton"
 export { AppointmentDialogProvider, NewAppointmentButton } from "./components/appointment-dialog-context"
 export {
   AppointmentStatusBadge,
