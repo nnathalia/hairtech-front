@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 import type { WeekDay, WorkScheduleDay } from "@/features/users"
 import type { TimeRange } from "@/shared/utils/time-ranges"
 
@@ -10,7 +10,7 @@ import type { TimeRange } from "@/shared/utils/time-ranges"
  * padrão). Apenas profissionais.
  */
 export function getMyWorkSchedule() {
-  return apiFetch<WorkScheduleDay[]>("professionals/me/work-schedule")
+  return apiFetchCached<WorkScheduleDay[]>("professionals/me/work-schedule")
 }
 
 /**

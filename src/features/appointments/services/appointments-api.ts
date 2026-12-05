@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { ApiAppointmentStatus, Appointment, AvailableSlots } from "../types/appointment"
 
@@ -19,7 +19,8 @@ export async function listAppointments({ dateFrom, dateTo, professionalId }: Lis
   const fetchPage = (page: number) => {
     const query = new URLSearchParams({ dateFrom, dateTo, page: String(page), limit: String(PAGE_SIZE) })
     if (professionalId) query.set("professionalId", professionalId)
-    return apiFetch<Page<Appointment>>(`appointments?${query}`)
+    // Cache curto (30 s): ir e voltar da agenda não espera a API.
+    return apiFetchCached<Page<Appointment>>(`appointments?${query}`, "short")
   }
 
   const first = await fetchPage(1)

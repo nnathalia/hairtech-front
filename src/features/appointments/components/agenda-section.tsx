@@ -1,4 +1,4 @@
-import { io } from "next/cache"
+import { cacheLife } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
 
 import { ApiError, getCurrentUser, type CurrentUser } from "@/features/auth"
@@ -40,6 +40,20 @@ function toAgendaProfessional(professional: Professional): AgendaProfessional {
 }
 
 /**
+ * Dia e hora de agora no fuso do salão, com cache curto (30 s) no navegador.
+ * Sem cache, a hora tornaria a agenda dinâmica a cada visita e ela não
+ * poderia ser pré-carregada pelo menu. O valor envelhecido não aparece: o
+ * relógio do `AgendaBoard` se acerta no navegador assim que a tela monta.
+ * Só perto da meia-noite o dia padrão pode ser o anterior por até 30 s.
+ */
+async function readAgendaClock() {
+  "use cache: private"
+  cacheLife({ stale: 30 })
+  const now = new Date()
+  return { today: todayInTimeZone(now), nowMinutes: minutesNowInTimeZone(now) }
+}
+
+/**
  * Busca a agenda do período com os filtros da URL. Lê a sessão e a URL, então
  * deve ficar dentro de um `<Suspense>`.
  *
@@ -47,11 +61,11 @@ function toAgendaProfessional(professional: Professional): AgendaProfessional {
  * - O Profissional vê só a própria agenda (a API filtra) e não agenda.
  */
 async function AgendaSection({ searchParams }: AgendaSectionProps) {
-  const [currentUser, params] = await Promise.all([getCurrentUser(), searchParams])
-  // A hora atual muda a cada requisição: fica fora de qualquer prerender.
-  await io()
-  const now = new Date()
-  const today = todayInTimeZone(now)
+  const [currentUser, params, { today, nowMinutes }] = await Promise.all([
+    getCurrentUser(),
+    searchParams,
+    readAgendaClock(),
+  ])
   const filters = parseAgendaFilters(params, today)
   const data = await loadAgenda(currentUser, filters)
 
@@ -62,7 +76,7 @@ async function AgendaSection({ searchParams }: AgendaSectionProps) {
       filters={filters}
       role={currentUser.role}
       today={today}
-      nowMinutes={minutesNowInTimeZone(now)}
+      nowMinutes={nowMinutes}
       initialCustomerId={parseCustomerParam(params)}
       initialAppointmentId={parseAppointmentParam(params)}
       {...data}

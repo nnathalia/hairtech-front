@@ -1,6 +1,6 @@
 import "server-only"
 
-import { apiFetch } from "@/features/auth"
+import { apiFetch, apiFetchCached } from "@/features/auth"
 
 import type { Service } from "../types/service"
 import type { ServiceCreatePayload, ServiceUpdatePayload } from "../utils/service-form"
@@ -8,7 +8,7 @@ import { fetchAllPages, type Page } from "./paginate"
 
 /** RF15 — Todos os serviços (ativos e inativos), em ordem alfabética. */
 export function listServices(): Promise<Service[]> {
-  return fetchAllPages((query) => apiFetch<Page<Service>>(`services?${query}`))
+  return fetchAllPages((query) => apiFetchCached<Page<Service>>(`services?${query}`))
 }
 
 /** RF15 — Cadastra o serviço (apenas Administrador); 409 se o nome já existe. */
