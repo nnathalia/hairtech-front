@@ -1,12 +1,15 @@
 import "server-only"
 
-import { cacheLife } from "next/cache"
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { LOGIN_PATH, SIGN_OUT_PATH } from "../constants"
 import { ApiError } from "../utils/api-error"
 import { apiRequest, apiRequestFile, type ApiMethod } from "./api-request"
 import { getSessionToken } from "./session"
+
+/** Tag de todas as leituras em cache da API; `apiFetch` a invalida após qualquer alteração. */
+const API_CACHE_TAG = "api"
 
 /**
  * Cliente da API em nome do usuário logado. TODA chamada de dados das telas do
@@ -29,12 +32,21 @@ export async function apiFetch<T>(
   const accessToken = await getSessionToken()
   if (!accessToken) redirect(LOGIN_PATH)
 
+  let data: T
   try {
-    return await apiRequest<T>(method, path, { body, accessToken })
+    data = await apiRequest<T>(method, path, { body, accessToken })
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SIGN_OUT_PATH)
     throw error
   }
+
+  // Alterou dados: as leituras em cache (`apiFetchCached`) ficam velhas. O
+  // `refresh()` das actions não revalida dados em cache, só a tela. Invalida
+  // tudo de uma vez porque os dados se cruzam (ex.: uma especialidade aparece
+  // em serviços e usuários; um agendamento muda o histórico do cliente).
+  // Alterações só acontecem em Server Actions, únicas que aceitam `updateTag`.
+  if (method !== "GET") updateTag(API_CACHE_TAG)
+  return data
 }
 
 /**
@@ -87,6 +99,7 @@ async function cachedGet<T>(
   freshness: CacheFreshness
 ): Promise<CachedResponse<T>> {
   "use cache: private"
+  cacheTag(API_CACHE_TAG)
 
   try {
     const data = await apiRequest<T>("GET", path, { accessToken })
@@ -105,7 +118,7 @@ async function cachedGet<T>(
  * Notificações, auditoria, faturamento e horários livres devem seguir com
  * `apiFetch`: precisam estar sempre atualizados.
  *
- * Qualquer Server Action que chame `refresh()` limpa esse cache, então quem
+ * Qualquer alteração feita por `apiFetch` invalida esse cache, então quem
  * salva vê a mudança na hora; outros usuários a veem quando o prazo vence.
  */
 export async function apiFetchCached<T>(path: string, freshness: CacheFreshness = "stable"): Promise<T> {
