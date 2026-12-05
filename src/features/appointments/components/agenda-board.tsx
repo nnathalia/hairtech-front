@@ -57,6 +57,7 @@ function AgendaBoard({
   const [, startTransition] = React.useTransition()
   const { openCreate, openEdit } = useAppointmentDialog()
   const clock = useAgendaClock(serverToday, serverNow)
+  useAgendaAutoRefresh()
   const today = clock.today
   const [selected, setSelected] = React.useState<Appointment | null>(null)
   const manage = canManageAppointments(role)
@@ -176,6 +177,38 @@ function useAgendaClock(initialToday: string, initialMinutes: number) {
     return () => window.clearInterval(timer)
   }, [])
   return clock
+}
+
+/** Intervalo entre as atualizações automáticas da agenda. */
+const AUTO_REFRESH_MS = 30_000
+
+/**
+ * Busca a agenda de novo a cada 30 segundos e ao voltar para a aba. O status
+ * também muda sozinho na API (job: em andamento, concluído…), e sem isso só
+ * apareceria ao recarregar a página. O cache da agenda é privado (fica no
+ * navegador), então o `refresh()` lê a API de novo. Com a aba escondida não
+ * busca nada; a transição mantém a tela na troca, sem voltar ao skeleton.
+ */
+function useAgendaAutoRefresh() {
+  const router = useRouter()
+  React.useEffect(() => {
+    let lastRefresh = Date.now()
+    const refresh = () => {
+      lastRefresh = Date.now()
+      React.startTransition(() => router.refresh())
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refresh()
+    }, AUTO_REFRESH_MS)
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastRefresh >= AUTO_REFRESH_MS) refresh()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [router])
 }
 
 const cardClassName = "flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm"
