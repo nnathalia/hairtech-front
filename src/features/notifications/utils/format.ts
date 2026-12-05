@@ -1,7 +1,9 @@
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
+
 import type { AppNotification } from "../types/notification"
 
 /** Fuso do estabelecimento: "hoje" e "ontem" seguem o relógio do salão. */
-export const NOTIFICATIONS_TIME_ZONE = "America/Sao_Paulo"
+export const NOTIFICATIONS_TIME_ZONE = APP_TIME_ZONE
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE

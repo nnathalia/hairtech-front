@@ -4,8 +4,10 @@
  * fuso de quem abre a tela.
  */
 
-/** Fuso do estabelecimento, o mesmo padrão da API (`APP_TIME_ZONE`). */
-export const AGENDA_TIME_ZONE = "America/Sao_Paulo"
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
+
+/** Fuso do estabelecimento (`NEXT_PUBLIC_APP_TIME_ZONE`, o mesmo da API). */
+export const AGENDA_TIME_ZONE = APP_TIME_ZONE
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 

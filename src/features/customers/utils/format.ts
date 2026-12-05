@@ -1,11 +1,13 @@
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
+
 /** Meses abreviados como no protótipo: "05 jun 2026", "fev 2026" (sem ponto). */
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 /**
- * Fuso do estabelecimento, o mesmo padrão da API (`APP_TIME_ZONE`). Fixo para
- * servidor e navegador mostrarem a mesma data de cadastro.
+ * Fuso do estabelecimento (`NEXT_PUBLIC_APP_TIME_ZONE`, o mesmo da API), igual
+ * no servidor e no navegador para os dois mostrarem a mesma data de cadastro.
  */
-const TIME_ZONE = "America/Sao_Paulo"
+const TIME_ZONE = APP_TIME_ZONE
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
 

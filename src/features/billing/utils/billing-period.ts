@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE } from "@/shared/utils/time-zone"
+
 import type { BillingPeriod, BillingPreset } from "../types/billing"
 
 /**
@@ -9,8 +11,8 @@ export const BILLING_PARAMS = { dateFrom: "inicio", dateTo: "fim" } as const
 /** Maior período aceito pela API (um ano bissexto). */
 export const MAX_PERIOD_DAYS = 366
 
-/** Fuso do estabelecimento, o mesmo padrão da API (`APP_TIME_ZONE`). */
-export const BILLING_TIME_ZONE = "America/Sao_Paulo"
+/** Fuso do estabelecimento (`NEXT_PUBLIC_APP_TIME_ZONE`, o mesmo da API). */
+export const BILLING_TIME_ZONE = APP_TIME_ZONE
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
