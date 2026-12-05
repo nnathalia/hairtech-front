@@ -181,7 +181,11 @@ export async function firstAccessAction(
   if (invalid) return { status: "error", ...invalid }
 
   try {
-    await authApi.completeFirstAccess({ token: input.token, password: input.password })
+    await authApi.completeFirstAccess({
+      token: input.token,
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+    })
   } catch (error) {
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }
@@ -215,7 +219,11 @@ export async function resetPasswordAction(
   if (invalid) return { status: "error", ...invalid }
 
   try {
-    await authApi.resetPassword({ token: input.token, password: input.password })
+    await authApi.resetPassword({
+      token: input.token,
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+    })
   } catch (error) {
     return { status: "error", message: toUserMessage(error, { 400: INVALID_LINK_MESSAGE }) }
   }

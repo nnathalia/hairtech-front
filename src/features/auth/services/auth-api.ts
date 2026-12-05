@@ -15,13 +15,16 @@ export function requestPasswordReset(input: { email: string }) {
   return apiRequest<ForgotPasswordResponse>("POST", "auth/forgot-password", { body: input })
 }
 
+/** Corpo de `first-access` e `reset-password`: a API exige a confirmação da senha. */
+type SetPasswordInput = { token: string; password: string; confirmPassword: string }
+
 /** Define a senha a partir do link de convite (primeiro acesso). */
-export function completeFirstAccess(input: { token: string; password: string }) {
+export function completeFirstAccess(input: SetPasswordInput) {
   return apiRequest<void>("POST", "auth/first-access", { body: input })
 }
 
 /** Redefine a senha a partir do link de recuperação. */
-export function resetPassword(input: { token: string; password: string }) {
+export function resetPassword(input: SetPasswordInput) {
   return apiRequest<void>("POST", "auth/reset-password", { body: input })
 }
 
