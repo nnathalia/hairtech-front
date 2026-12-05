@@ -26,15 +26,20 @@ function first(value: string | string[] | undefined) {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? ""
 }
 
+/** Visão pedida na URL; inválida ou ausente volta à padrão. */
+export function parseAgendaView(value: string | string[] | null | undefined): AgendaView {
+  const view = first(value ?? undefined) as AgendaView
+  return VIEWS.includes(view) ? view : DEFAULT_AGENDA_VIEW
+}
+
 /** Lê os filtros da URL; valores inválidos voltam ao padrão (hoje, linha do tempo, todos). */
 export function parseAgendaFilters(params: SearchParams, today: string): AgendaFilters {
   const date = first(params[AGENDA_PARAMS.date])
-  const view = first(params[AGENDA_PARAMS.view]) as AgendaView
   const professionalId = first(params[AGENDA_PARAMS.professionalId])
 
   return {
     date: isCalendarDate(date) ? date : today,
-    view: VIEWS.includes(view) ? view : DEFAULT_AGENDA_VIEW,
+    view: parseAgendaView(params[AGENDA_PARAMS.view]),
     professionalId: UUID_PATTERN.test(professionalId) ? professionalId.toLowerCase() : "ALL",
   }
 }
