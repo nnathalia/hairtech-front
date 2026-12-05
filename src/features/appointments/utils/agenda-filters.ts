@@ -17,7 +17,7 @@ export const AGENDA_PARAMS = {
 
 const VIEWS: readonly AgendaView[] = ["colunas", "linha", "semana"]
 /** Visão em que a agenda abre (página inicial sem `visao` na URL). */
-export const DEFAULT_AGENDA_VIEW: AgendaView = "linha"
+export const DEFAULT_AGENDA_VIEW: AgendaView = "colunas"
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -32,7 +32,7 @@ export function parseAgendaView(value: string | string[] | null | undefined): Ag
   return VIEWS.includes(view) ? view : DEFAULT_AGENDA_VIEW
 }
 
-/** Lê os filtros da URL; valores inválidos voltam ao padrão (hoje, linha do tempo, todos). */
+/** Lê os filtros da URL; valores inválidos voltam ao padrão (hoje, colunas, todos). */
 export function parseAgendaFilters(params: SearchParams, today: string): AgendaFilters {
   const date = first(params[AGENDA_PARAMS.date])
   const professionalId = first(params[AGENDA_PARAMS.professionalId])
