@@ -50,7 +50,7 @@ async function loadBilling(period: BillingPeriod) {
 /** Placeholder enquanto o faturamento carrega. */
 function BillingSectionSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-5">
+    <div aria-hidden className="flex flex-col gap-5 xl:min-h-0 xl:flex-1">
       <div className="flex flex-wrap items-center gap-3">
         <span className="h-10 w-78 animate-pulse rounded-lg bg-muted" />
         <span className="ml-auto h-9.5 w-42 animate-pulse rounded-sm bg-muted" />
@@ -62,9 +62,9 @@ function BillingSectionSkeleton() {
           <span key={index} className="h-38 animate-pulse rounded-xl border border-border bg-surface" />
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_--spacing(109)]">
-        <span className="h-102 animate-pulse rounded-xl border border-border bg-surface" />
-        <span className="h-119 animate-pulse rounded-xl border border-border bg-surface" />
+      <div className="grid items-start gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_--spacing(109)] xl:grid-rows-[minmax(0,1fr)]">
+        <span className="h-102 animate-pulse rounded-xl border border-border bg-surface xl:h-full xl:min-h-80" />
+        <span className="h-119 animate-pulse rounded-xl border border-border bg-surface xl:h-full xl:min-h-80" />
       </div>
     </div>
   )

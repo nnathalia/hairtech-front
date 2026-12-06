@@ -14,13 +14,14 @@ export default function BillingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   return (
-    <div className="flex flex-col">
+    // No desktop, altura da janela: quem rola é a lista do card "Por serviço", não a página.
+    <div className="flex flex-col xl:h-dvh">
       <PageHeader
         title="Faturamento"
         description="Apuração do período sobre os atendimentos concluídos"
         showSearch
       />
-      <div className="px-7.5 py-6.5">
+      <div className="px-7.5 py-6.5 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
         <SuspenseReveal fallback={<BillingSectionSkeleton />}>
           <BillingSection searchParams={searchParams} />
         </SuspenseReveal>
