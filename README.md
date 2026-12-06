@@ -75,6 +75,10 @@ O style guide vivo fica em **[`/style-guide`](http://localhost:3000/style-guide)
 | `API_URL` | Endereço da API (só no servidor) |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | Fuso do estabelecimento, igual ao `APP_TIME_ZONE` da API (ex.: `America/Manaus`). Sem ela, `America/Sao_Paulo`. Vai para o navegador no build: depois de mudar, reinicie o `npm run dev` ou gere o build de novo |
 
+### Deploy
+
+Produção com Docker no servidor, ao lado da API: veja **[docs/deploy.md](docs/deploy.md)**.
+
 ---
 
 ## Estrutura de pastas
