@@ -1,0 +1,33 @@
+# Produção: front-end Next.js no servidor, ao lado da API (hairtech-back).
+# Deploy manual, no servidor (veja docs/deploy.md):
+#   docker build --build-arg NEXT_PUBLIC_APP_TIME_ZONE=... -t hairtech-front:$TAG .
+#   IMAGE_TAG=$TAG docker compose -f docker-compose.prod.yml up -d --pull never --wait web
+# As variáveis vêm do .env da mesma pasta.
+
+services:
+  web:
+    # Imagem gerada no próprio servidor com docker build (não vem de registry)
+    image: hairtech-front:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      # Fixos: com "production" o cookie de sessão sai com Secure (exige HTTPS)
+      NODE_ENV: production
+      PORT: 3000
+    # Só no localhost do servidor: o acesso externo passa pelo proxy reverso (HTTPS)
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    # Rede do compose da API: o front chama a API pelo nome do serviço (API_URL=http://api:3000)
+    networks:
+      - hairtech-back
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+networks:
+  hairtech-back:
+    external: true
+    name: ${BACK_NETWORK:-hairtech-back_default}
