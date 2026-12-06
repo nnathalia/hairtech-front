@@ -11,6 +11,8 @@ import { STATUS_STYLE } from "./status-style"
 
 /** Abaixo desta altura o card mostra só duas linhas curtas. */
 const COMPACT_HEIGHT = 44
+/** Na semana, altura mínima para caber hora, serviço e cliente (3 linhas + respiro ≈ 60px). */
+const WEEK_FULL_HEIGHT = 60
 
 type AppointmentCardProps = {
   appointment: Appointment
@@ -42,13 +44,21 @@ function AppointmentCard({ appointment, height, variant, style, onOpen }: Appoin
         styles.card
       )}
     >
-      {variant === "week" ? (
+      {variant === "week" && compact ? (
+        // Pouco espaço (≤ 30 min): hora e serviço numa linha só.
+        <span className="flex min-w-0 items-baseline gap-1">
+          <span className={cn("shrink-0 text-[10.5px] leading-tight font-bold", styles.accent)}>{startTime}</span>
+          <span className={cn("min-w-0 truncate text-xs leading-tight font-bold", title)}>{service.name}</span>
+        </span>
+      ) : variant === "week" ? (
         <>
-          <span className={cn("text-[10.5px] leading-tight font-bold", styles.accent)}>
+          <span className={cn("shrink-0 text-[10.5px] leading-tight font-bold", styles.accent)}>
             {startTime}
           </span>
-          <span className={cn("truncate text-xs leading-tight font-bold", title)}>{service.name}</span>
-          {!compact && <span className="truncate text-[11px] leading-tight text-subtle">{shortName(customer.name)}</span>}
+          <span className={cn("shrink-0 truncate text-xs leading-tight font-bold", title)}>{service.name}</span>
+          {height >= WEEK_FULL_HEIGHT && (
+            <span className="shrink-0 truncate text-[11px] leading-tight text-subtle">{shortName(customer.name)}</span>
+          )}
         </>
       ) : compact ? (
         <>
