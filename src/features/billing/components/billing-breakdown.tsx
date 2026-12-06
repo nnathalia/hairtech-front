@@ -49,7 +49,10 @@ function BillingBreakdown({ billing }: { billing: Billing }) {
       </div>
 
       {groups.length === 0 ? (
-        <p className="px-5 py-10 text-center ht-sub">Nenhum atendimento concluído no período.</p>
+        // `flex-1`: centraliza a mensagem no espaço livre quando o card estica com a grade.
+        <p className="flex flex-1 items-center justify-center px-5 py-10 text-center ht-sub">
+          Nenhum atendimento concluído no período.
+        </p>
       ) : (
         <ol aria-labelledby={titleId} className={cn(
             // `relative`: prende os textos `sr-only` dos itens na área que rola (sem isso, alongam a página).
@@ -87,7 +90,8 @@ function BillingBreakdown({ billing }: { billing: Billing }) {
         </ol>
       )}
 
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-4">
+      {/* `mt-auto`: o total fica sempre no rodapé do card, mesmo com a lista vazia ou curta. */}
+      <div className="mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-4">
         <span className="text-[13px] text-subtle">Total do período</span>
         <span className="font-heading text-xl font-extrabold tracking-[-0.02em] text-green tabular-nums">
           {formatMoney(billing.summary.total)}
