@@ -3,6 +3,7 @@
 import * as React from "react"
 import { ChevronRight } from "lucide-react"
 
+import type { UserRole } from "@/features/auth"
 import type { Professional } from "@/features/professionals"
 import { TimeRangeChip } from "@/shared/components/time-range-list-editor"
 import { Avatar } from "@/shared/components/ui/avatar"
@@ -11,15 +12,24 @@ import { cn } from "@/shared/utils/cn"
 import { buildWeek } from "../utils/week"
 import { DefaultShiftTag, ScheduleCardHeader, ScheduleNote, ScheduleRow } from "./schedule-parts"
 
-/** Tela 09 · Jornada de trabalho · consulta — RF17 (apenas Administrador). */
-function WorkScheduleViewer({ professionals }: { professionals: Professional[] }) {
+type WorkScheduleViewerProps = {
+  professionals: Professional[]
+  /** Quem consulta: muda só os textos de apoio; a tela é somente leitura para os dois perfis. */
+  viewerRole: Extract<UserRole, "ADMIN" | "RECEPTIONIST">
+}
+
+/** Tela 09 · Jornada de trabalho · consulta — RF17 (Administrador e Recepcionista, só leitura). */
+function WorkScheduleViewer({ professionals, viewerRole }: WorkScheduleViewerProps) {
   const [selectedId, setSelectedId] = React.useState(professionals[0]?.id)
   const selected = professionals.find((professional) => professional.id === selectedId) ?? professionals[0]
+  const isAdmin = viewerRole === "ADMIN"
 
   if (!selected) {
     return (
       <p className="rounded-lg border border-border bg-surface px-5 py-10 text-center ht-sub">
-        Nenhum profissional ativo cadastrado. Cadastre profissionais em Usuários.
+        {isAdmin
+          ? "Nenhum profissional ativo cadastrado. Cadastre profissionais em Usuários."
+          : "Nenhum profissional ativo cadastrado. Peça ao Administrador para cadastrar os profissionais."}
       </p>
     )
   }
@@ -93,8 +103,9 @@ function WorkScheduleViewer({ professionals }: { professionals: Professional[] }
             })}
           </div>
           <ScheduleNote>
-            Somente consulta. Cada profissional informa as próprias faixas; ao Administrador cabe autorizar os dias de
-            atendimento.
+            {isAdmin
+              ? "Somente consulta. Cada profissional informa as próprias faixas; ao Administrador cabe autorizar os dias de atendimento."
+              : "Somente consulta, para escolher o profissional do agendamento. As faixas são informadas por cada profissional e os dias de atendimento, autorizados pelo Administrador."}
           </ScheduleNote>
         </div>
       </section>

@@ -33,6 +33,7 @@ export type NavGroup = { label: string; items: NavItem[] }
 
 const ALL: UserRole[] = ["ADMIN", "RECEPTIONIST", "PROFESSIONAL"]
 const ADMIN: UserRole[] = ["ADMIN"]
+const STAFF: UserRole[] = ["ADMIN", "RECEPTIONIST"]
 
 /**
  * Menu lateral. Esconder um item é só conveniência: a permissão de verdade
@@ -54,7 +55,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/categorias", label: "Categorias", icon: Tag, roles: ADMIN },
       { href: "/usuarios", label: "Usuários", icon: Contact, roles: ADMIN },
       { href: "/especialidades", label: "Especialidades", icon: Award, roles: ADMIN },
-      { href: "/jornada", label: "Jornada de trabalho", icon: CalendarClock, roles: ADMIN },
+      // Só consulta (RF17): a Recepcionista vê a jornada para escolher o profissional do agendamento.
+      { href: "/jornada", label: "Jornada de trabalho", icon: CalendarClock, roles: STAFF },
     ],
   },
   {

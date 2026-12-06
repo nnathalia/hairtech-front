@@ -16,6 +16,13 @@ describe("PERMISSIONS", () => {
     const users = PERMISSIONS.filter((permission) => permission.label.includes("usuários"))
     expect(users.map((permission) => permission.roles)).toEqual([["ADMIN"], ["ADMIN"]])
   })
+
+  it("a Recepcionista consulta a jornada dos profissionais, sem configurá-la (RF17)", () => {
+    const view = PERMISSIONS.find((permission) => permission.label === "Consultar a jornada dos profissionais")
+    const edit = PERMISSIONS.find((permission) => permission.label === "Configurar a própria jornada")
+    expect(view?.roles).toContain("RECEPTIONIST")
+    expect(edit?.roles).toEqual(["PROFESSIONAL"])
+  })
 })
 
 describe("countActiveByRole", () => {

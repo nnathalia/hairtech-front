@@ -20,19 +20,22 @@ async function orForbidden<T>(load: () => Promise<T>): Promise<T | null> {
 }
 
 /**
- * Tela 09 · Consulta da jornada de cada profissional. Lê a sessão, então deve
- * ficar dentro de um `<Suspense>`. Só o Administrador consulta; os outros
- * perfis veem a tela 08 / 08b.
+ * Tela 09 · Consulta da jornada de cada profissional (RF17). Lê a sessão, então
+ * deve ficar dentro de um `<Suspense>`. O Administrador e a Recepcionista
+ * consultam (a Recepcionista, para escolher o profissional do agendamento); o
+ * Profissional vê a tela 08 / 08b e usa a Minha Jornada.
  */
 async function WorkScheduleSection() {
   const page = { page: "Jornada de trabalho", article: "a" } as const
   const currentUser = await getCurrentUser()
-  if (currentUser.role !== "ADMIN") return <AccessDeniedDialog {...page} user={currentUser} />
+  if (currentUser.role !== "ADMIN" && currentUser.role !== "RECEPTIONIST") {
+    return <AccessDeniedDialog {...page} user={currentUser} />
+  }
 
   const professionals = await orForbidden(listProfessionals)
   if (!professionals) return <AccessDeniedDialog {...page} user={currentUser} />
 
-  return <WorkScheduleViewer professionals={professionals} />
+  return <WorkScheduleViewer professionals={professionals} viewerRole={currentUser.role} />
 }
 
 /**
