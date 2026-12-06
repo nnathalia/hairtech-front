@@ -40,6 +40,18 @@ describe("autor", () => {
     expect(authorName(user)).toBe("x@y.com")
     expect(authorRole(user)).toBe("Sem perfil")
   })
+
+  it("sem usuário algum, a ação é do sistema (rotina automática)", () => {
+    const user = { id: null, name: null, email: null, role: null }
+    expect(authorName(user)).toBe("Sistema")
+    expect(authorRole(user)).toBe("Rotina automática")
+  })
+
+  it("usuário excluído mantém o nome do momento da ação", () => {
+    const user = { id: null, name: "Olívia Prado", email: null, role: null }
+    expect(authorName(user)).toBe("Olívia Prado")
+    expect(authorRole(user)).toBe("Sem perfil")
+  })
 })
 
 describe("catálogo", () => {
