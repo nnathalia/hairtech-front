@@ -31,7 +31,8 @@ export const PERMISSIONS: readonly Permission[] = [
   { label: "Inativar e reativar usuários", roles: ADMIN },
   { label: "Dias autorizados e turno padrão", roles: ADMIN },
   { label: "Configurar a própria jornada", roles: ["PROFESSIONAL"] },
-  { label: "Consultar a jornada dos profissionais", roles: ["ADMIN", "PROFESSIONAL"] },
+  // Admin e Recepcionista: de todos (a Recepcionista, para agendar); Profissional: só a própria (RF17).
+  { label: "Consultar a jornada dos profissionais", roles: ALL },
   { label: "Faturamento e relatório", roles: ADMIN },
   { label: "Trilha de auditoria", roles: ADMIN },
 ]
