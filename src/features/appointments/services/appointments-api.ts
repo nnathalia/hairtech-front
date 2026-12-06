@@ -56,7 +56,7 @@ export function createAppointment(input: AppointmentCreatePayload) {
 }
 
 export type AppointmentUpdatePayload = Partial<
-  Pick<AppointmentCreatePayload, "professionalId" | "date" | "startTime" | "notes">
+  Pick<AppointmentCreatePayload, "serviceId" | "professionalId" | "date" | "startTime" | "notes">
 >
 
 /** RF21 — Remarca ou transfere: só os campos enviados mudam. */

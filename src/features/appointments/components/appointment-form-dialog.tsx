@@ -21,7 +21,7 @@ import { useAppointmentDialog } from "./appointment-dialog-context"
 
 type AppointmentFormDialogProps = {
   customers: AgendaCustomer[]
-  /** Todos os serviços; o novo agendamento oferece só os ativos. */
+  /** Todos os serviços; só os ativos são oferecidos (na edição, o atual também, mesmo inativo). */
   services: (AgendaService & { active: boolean })[]
   professionals: AgendaProfessional[]
   /** Hoje (AAAA-MM-DD): não dá para agendar antes. */
@@ -116,27 +116,34 @@ function AppointmentForm({
   const service = services.find((item) => item.id === serviceId) ?? null
   const professional = professionals.find((item) => item.id === professionalId) ?? null
   const customer = customers.find((item) => item.id === customerId) ?? appointment?.customer ?? null
+  // Na edição, enquanto o serviço for o original, valem a duração e o preço copiados no agendamento.
+  const sameService = appointment !== null && serviceId === appointment.service.id
 
+  // Serviço inativo não é oferecido (RF15-NF07); na edição, o atual continua na lista para ser mantido.
+  const originalServiceId = appointment?.service.id
   const serviceOptions = React.useMemo<SearchSelectOption[]>(
     () =>
       services
-        .filter((item) => item.active || item.id === serviceId)
-        .map(({ id, name, durationMinutes, price }) => ({
+        .filter((item) => item.active || item.id === originalServiceId)
+        .map(({ id, name, durationMinutes, price, active }) => ({
           id,
           name,
-          description: `${durationMinutes} min · ${formatPrice(price)}`,
+          description: `${durationMinutes} min · ${formatPrice(price)}${active ? "" : " · inativo"}`,
         })),
-    // A lista não muda enquanto o modal está aberto; o serviço escolhido só entra se estiver inativo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [services]
+    [services, originalServiceId]
   )
   const customerOptions = React.useMemo<SearchSelectOption[]>(
     () => customers.map(({ id, name }) => ({ id, name })),
     [customers]
   )
-  // Só quem tem a especialidade exigida pelo serviço (o atual continua na lista ao editar).
+  // Só quem tem a especialidade exigida pelo serviço (ao editar sem trocar o serviço, o atual continua na lista).
   const professionalOptions = professionals
-    .filter((item) => !service || item.specialtyIds.includes(service.specialtyId) || item.id === appointment?.professional.id)
+    .filter(
+      (item) =>
+        !service ||
+        item.specialtyIds.includes(service.specialtyId) ||
+        (sameService && item.id === appointment?.professional.id)
+    )
     .map(({ id, name }) => ({ id, name }))
 
   const workDays = professional?.workDays ?? []
@@ -216,6 +223,7 @@ function AppointmentForm({
         ? await updateAppointmentAction({
             appointmentId: appointment.id,
             changes: {
+              ...(serviceId !== appointment.service.id && { serviceId }),
               ...(professionalId !== appointment.professional.id && { professionalId }),
               ...(date !== appointment.date && { date }),
               ...(startTime !== appointment.startTime && { startTime }),
@@ -250,6 +258,7 @@ function AppointmentForm({
   // "Salvar" sem mudança nenhuma só fecha.
   const unchanged =
     appointment !== null &&
+    sameService &&
     professionalId === appointment.professional.id &&
     date === appointment.date &&
     startTime === appointment.startTime &&
@@ -271,7 +280,7 @@ function AppointmentForm({
           <div className="flex flex-col gap-0.5">
             <DialogTitle>{editing ? "Editar agendamento" : "Novo agendamento"}</DialogTitle>
             <DialogDescription>
-              {editing ? "Altere data, horário ou profissional." : "Vincule cliente, serviço e profissional."}
+              {editing ? "Altere serviço, data, horário ou profissional." : "Vincule cliente, serviço e profissional."}
             </DialogDescription>
           </div>
 
@@ -305,31 +314,21 @@ function AppointmentForm({
           </Field>
 
           <Field className="gap-1.75">
-            <FieldLabel htmlFor={`${fieldId}-serviceId`} required={!editing}>
+            <FieldLabel htmlFor={`${fieldId}-serviceId`} required>
               Serviço
             </FieldLabel>
-            {editing ? (
-              <ReadOnlyField id={`${fieldId}-serviceId`}>
-                <ServiceTile />
-                <span className="truncate text-sm font-medium text-ink">{appointment.service.name}</span>
-                <span className="shrink-0 text-xs text-subtle-2">
-                  · {appointment.durationMinutes} min · {formatPrice(appointment.price)}
-                </span>
-              </ReadOnlyField>
-            ) : (
-              <SearchSelect
-                id={`${fieldId}-serviceId`}
-                options={serviceOptions}
-                value={serviceId}
-                onValueChange={chooseService}
-                placeholder="Buscar serviço…"
-                listLabel="Ver serviços"
-                emptyMessage={serviceOptions.length === 0 ? "Nenhum serviço ativo." : "Nenhum serviço encontrado."}
-                invalid={Boolean(errors.serviceId)}
-                describedBy={errors.serviceId ? `${fieldId}-serviceId-error` : undefined}
-                leading={(option) => option && <ServiceTile />}
-              />
-            )}
+            <SearchSelect
+              id={`${fieldId}-serviceId`}
+              options={serviceOptions}
+              value={serviceId}
+              onValueChange={chooseService}
+              placeholder="Buscar serviço…"
+              listLabel="Ver serviços"
+              emptyMessage={serviceOptions.length === 0 ? "Nenhum serviço ativo." : "Nenhum serviço encontrado."}
+              invalid={Boolean(errors.serviceId)}
+              describedBy={errors.serviceId ? `${fieldId}-serviceId-error` : undefined}
+              leading={(option) => option && <ServiceTile />}
+            />
             {errors.serviceId && <FieldError id={`${fieldId}-serviceId-error`}>{errors.serviceId}</FieldError>}
           </Field>
 
@@ -373,7 +372,7 @@ function AppointmentForm({
             <Info aria-hidden className="mt-px size-4 shrink-0" />
             <span>
               {editing
-                ? "Podem ser alterados a data, o horário e o profissional. O cliente e o serviço não são editáveis. A disponibilidade é revalidada ao salvar e o horário atual permanece reservado até a confirmação."
+                ? "Podem ser alterados o serviço, a data, o horário e o profissional; o cliente não é editável. Ao trocar o serviço, a duração e o preço passam a ser os do novo serviço. A disponibilidade é revalidada ao salvar e o horário atual permanece reservado até a confirmação."
                 : "Os horários ao lado são calculados automaticamente conforme a duração do serviço."}
             </span>
           </p>
@@ -457,7 +456,11 @@ function AppointmentForm({
               professionalName={professional?.name ?? null}
               hasSelection={Boolean(serviceId && professionalId)}
               value={startTime}
-              originalTime={appointment && date === appointment.date && professionalId === appointment.professional.id ? appointment.startTime : null}
+              originalTime={
+                appointment && sameService && date === appointment.date && professionalId === appointment.professional.id
+                  ? appointment.startTime
+                  : null
+              }
               onChange={(time) => {
                 setStartTime(time)
                 clearError("startTime")
@@ -472,8 +475,8 @@ function AppointmentForm({
           date={date}
           startTime={startTime}
           serviceName={service?.name ?? appointment?.service.name ?? null}
-          durationMinutes={service?.durationMinutes ?? appointment?.durationMinutes ?? null}
-          price={editing ? appointment.price : (service?.price ?? null)}
+          durationMinutes={sameService && appointment ? appointment.durationMinutes : (service?.durationMinutes ?? null)}
+          price={sameService && appointment ? appointment.price : (service?.price ?? null)}
           customerName={customer?.name ?? null}
         />
         <div className="ml-auto flex items-center gap-2.5">

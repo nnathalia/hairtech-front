@@ -168,7 +168,7 @@ describe("AppointmentFormDialog · editar e reagendar (tela 20c)", () => {
     actions.loadSlotsAction.mockResolvedValue({ status: "success", data: SLOTS })
   })
 
-  it("mantém cliente e serviço fixos e envia só o que mudou", async () => {
+  it("mantém o cliente fixo e envia só o que mudou", async () => {
     const user = userEvent.setup()
     const appointment = makeAppointment({
       service: { id: "s1", name: "Coloração" },
@@ -200,5 +200,70 @@ describe("AppointmentFormDialog · editar e reagendar (tela 20c)", () => {
       appointmentId: appointment.id,
       changes: { startTime: "13:30" },
     })
+  })
+
+  it("troca o serviço (RF21-NF03): só oferece ativos, refaz profissional e horário e envia o serviceId", async () => {
+    const user = userEvent.setup()
+    const appointment = makeAppointment({
+      service: { id: "s1", name: "Coloração" },
+      professional: { id: "p1", name: "Nazeera Ibrahim" },
+      date: "2026-06-12",
+      startTime: "13:00",
+      endTime: "15:00",
+      status: "SCHEDULED",
+    })
+    const updated = { ...appointment, service: { id: "s2", name: "Corte Feminino" } }
+    actions.updateAppointmentAction.mockResolvedValue({ status: "success", appointment: updated })
+    renderDialog({ appointment })
+
+    const dialog = await screen.findByRole("dialog", { name: "Editar agendamento" })
+    const serviceBox = within(dialog).getByRole("combobox", { name: /serviço/i })
+    expect(serviceBox).toHaveValue("Coloração")
+
+    // Serviço inativo não vira novo serviço.
+    await user.click(serviceBox)
+    expect(screen.queryByRole("option", { name: /escova antiga/i })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("option", { name: /corte feminino/i }))
+
+    // A profissional atual não tem a especialidade do novo serviço: precisa escolher outro.
+    expect(screen.getByRole("combobox", { name: /profissional/i })).toHaveValue("")
+    await choose(user, /profissional/i, "James Kent")
+    await waitFor(() =>
+      expect(actions.loadSlotsAction).toHaveBeenLastCalledWith({
+        professionalId: "p2",
+        serviceId: "s2",
+        date: "2026-06-12",
+        ignoreAppointmentId: appointment.id,
+      })
+    )
+    await user.click(await screen.findByRole("button", { name: "13:30 às 15:30" }))
+    // O resumo passa a usar o preço do novo serviço.
+    expect(screen.getByText("R$ 80,00")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: /salvar alterações/i }))
+
+    await waitFor(() =>
+      expect(actions.updateAppointmentAction).toHaveBeenCalledWith({
+        appointmentId: appointment.id,
+        changes: { serviceId: "s2", professionalId: "p2", startTime: "13:30" },
+      })
+    )
+  })
+
+  it("mantém na lista o serviço atual mesmo inativo, para não obrigar a trocá-lo", async () => {
+    const user = userEvent.setup()
+    const appointment = makeAppointment({
+      service: { id: "s3", name: "Escova antiga" },
+      professional: { id: "p1", name: "Nazeera Ibrahim" },
+      date: "2026-06-12",
+      startTime: "13:00",
+      endTime: "13:30",
+      status: "CONFIRMED",
+    })
+    renderDialog({ appointment })
+
+    const dialog = await screen.findByRole("dialog", { name: "Editar agendamento" })
+    await user.click(within(dialog).getByRole("combobox", { name: /serviço/i }))
+    expect(screen.getByRole("option", { name: /escova antiga/i })).toBeInTheDocument()
   })
 })

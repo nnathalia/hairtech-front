@@ -111,8 +111,9 @@ type UpdateInput = {
 }
 
 /**
- * Tela 20c · Editar e reagendar — RF21. Data, horário e profissional; o
- * cliente e o serviço não mudam por aqui.
+ * Tela 20c · Editar e reagendar — RF21. Serviço (RF21-NF03), data, horário e
+ * profissional; o cliente não muda por aqui. A API recusa serviço inativo
+ * como novo serviço (RF15-NF07) e recalcula duração e preço quando ele muda.
  */
 export async function updateAppointmentAction(input: UpdateInput): Promise<AppointmentActionResult> {
   const { appointmentId, changes } = input ?? {}
@@ -121,6 +122,10 @@ export async function updateAppointmentAction(input: UpdateInput): Promise<Appoi
   }
 
   const payload: AppointmentUpdatePayload = {}
+  if (changes.serviceId !== undefined) {
+    if (!isId(changes.serviceId)) return { status: "error", message: INVALID_REQUEST }
+    payload.serviceId = changes.serviceId
+  }
   if (changes.professionalId !== undefined) {
     if (!isId(changes.professionalId)) return { status: "error", message: INVALID_REQUEST }
     payload.professionalId = changes.professionalId
