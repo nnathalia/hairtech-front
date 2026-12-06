@@ -42,16 +42,27 @@ export function formatDay(date: string) {
 }
 
 /**
+ * Ação feita pelo próprio sistema, sem ninguém por trás (ex.: a rotina que
+ * passa agendamentos confirmados para Em andamento): a API grava sem usuário
+ * algum. Usuário excluído ainda tem o nome; login com e-mail desconhecido, o e-mail.
+ */
+export function isSystemAuthor(user: AuditLog["user"]) {
+  return !user.id && !user.name && !user.email
+}
+
+/**
  * Nome exibido para o autor. Sem usuário cadastrado (ex.: login com e-mail
- * desconhecido) mostra o e-mail digitado.
+ * desconhecido) mostra o e-mail digitado; ação automática, "Sistema".
  */
 export function authorName(user: AuditLog["user"]) {
+  if (isSystemAuthor(user)) return "Sistema"
   return user.name ?? user.email ?? "Usuário desconhecido"
 }
 
-/** "Administrador"; "Sem perfil" quando não havia usuário. */
+/** "Administrador"; "Rotina automática" para o sistema; "Sem perfil" quando não havia usuário. */
 export function authorRole(user: AuditLog["user"]) {
-  return user.role ? getRoleLabel(user.role) : "Sem perfil"
+  if (user.role) return getRoleLabel(user.role)
+  return isSystemAuthor(user) ? "Rotina automática" : "Sem perfil"
 }
 
 /** "1.284" — separador de milhar como no protótipo. */
